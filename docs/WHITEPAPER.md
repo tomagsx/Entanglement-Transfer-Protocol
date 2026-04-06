@@ -11,9 +11,9 @@
 
 <br>
 
-| **Version** | **Date** | **Status** | **Classification** |
-|:-----------:|:--------:|:----------:|:------------------:|
-| 0.1.0-draft | 2026-02-24 | Exploratory Design | Public |
+| **Author** | **Version** | **Date** | **Status** | **Classification** |
+|:----------:|:-----------:|:--------:|:----------:|:------------------:|
+| Jas Strokus | 0.1.0-draft | 2026-03-29 | Protocol Draft | Public |
 
 </div>
 
@@ -54,87 +54,112 @@ ML-DSA-65 · BLAKE3 · Certificate Transparency · Reed-Solomon coding
 
 ---
 
+**Preliminary Sections**
+
 - [Abstract](#abstract)
 - [Note on Terminology](#note-on-terminology)
+
+---
+
+**Clauses**
+
 - [1. The Ontology of Data Transfer](#1-the-ontology-of-data-transfer)
-  - [1.1 What Is an "Entity"?](#11-what-is-an-entity)
-    - [1.1.1 Shape Specification](#111-shape-specification)
-  - [1.2 The Entity Identity Function](#12-the-entity-identity-function)
+    - [1.1 What Is an "Entity"?](#11-what-is-an-entity)
+        - [1.1.1 Shape Specification](#111-shape-specification)
+    - [1.2 The Entity Identity Function](#12-the-entity-identity-function)
 - [2. The Three Phases of Transfer](#2-the-three-phases-of-transfer)
-  - [Phase 1: COMMIT](#phase-1-commit)
-    - [2.1.1 Deterministic Sharding](#211-deterministic-sharding)
-    - [2.1.2 Distributed Shard Placement](#212-distributed-shard-placement)
-    - [2.1.3 The Commitment Record](#213-the-commitment-record)
-  - [Phase 2: LATTICE](#phase-2-lattice)
-    - [2.2.1 The Lattice Key](#221-the-lattice-key)
-    - [2.2.2 Key Properties of the Lattice Key](#222-key-properties-of-the-lattice-key)
-  - [Phase 3: MATERIALIZE](#phase-3-materialize)
-    - [2.3.1 Reconstruction Process](#231-reconstruction-process)
-    - [2.3.2 Why This Is Fast](#232-why-this-is-fast)
+    - [2.1 Phase 1: COMMIT](#phase-1-commit)
+        - [2.1.1 Deterministic Sharding](#211-deterministic-sharding)
+        - [2.1.2 Distributed Shard Placement](#212-distributed-shard-placement)
+        - [2.1.3 The Commitment Record](#213-the-commitment-record)
+    - [2.2 Phase 2: LATTICE](#phase-2-lattice)
+        - [2.2.1 The Lattice Key](#221-the-lattice-key)
+        - [2.2.2 Key Properties of the Lattice Key](#222-key-properties-of-the-lattice-key)
+    - [2.3 Phase 3: MATERIALIZE](#phase-3-materialize)
+        - [2.3.1 Reconstruction Process](#231-reconstruction-process)
+        - [2.3.2 Why This Is Fast](#232-why-this-is-fast)
 - [3. Security Model](#3-security-model)
-  - [3.1 Threat Analysis](#31-threat-analysis)
-  - [3.2 Zero-Knowledge Transfer Mode](#32-zero-knowledge-transfer-mode)
-    - [3.2.1 Modified Commitment Record](#321-modified-commitment-record)
-    - [3.2.2 ZK Proof Specification](#322-zk-proof-specification)
-    - [3.2.3 Security Properties](#323-security-properties)
-    - [3.2.4 Limitations and Honest Assessment](#324-limitations-and-honest-assessment)
-  - [3.3 Formal Security Definitions](#33-formal-security-definitions)
-    - [3.3.1 Entity Immutability (Collision Resistance)](#331-entity-immutability-collision-resistance)
-    - [3.3.2 Shard Integrity (Second-Preimage Resistance)](#332-shard-integrity-second-preimage-resistance)
-    - [3.3.3 Transfer Confidentiality (IND-CPA)](#333-transfer-confidentiality-ind-cpa)
-    - [3.3.4 Commitment Non-Repudiation (EUF-CMA)](#334-commitment-non-repudiation-euf-cma)
-    - [3.3.5 Threshold Secrecy (Information-Theoretic)](#335-threshold-secrecy-information-theoretic)
-    - [3.3.6 Transfer Immutability (Composite Game)](#336-transfer-immutability-composite-game)
-    - [3.3.7 What Cannot Be Formally Proven](#337-what-cannot-be-formally-proven)
+    - [3.1 Threat Analysis](#31-threat-analysis)
+    - [3.2 Zero-Knowledge Transfer Mode](#32-zero-knowledge-transfer-mode)
+        - [3.2.1 Modified Commitment Record](#321-modified-commitment-record)
+        - [3.2.2 ZK Proof Specification](#322-zk-proof-specification)
+        - [3.2.3 Security Properties](#323-security-properties)
+        - [3.2.4 Limitations and Honest Assessment](#324-limitations-and-honest-assessment)
+    - [3.3 Formal Security Definitions](#33-formal-security-definitions)
+        - [3.3.1 Entity Immutability (Collision Resistance)](#331-entity-immutability-collision-resistance)
+        - [3.3.2 Shard Integrity (Second-Preimage Resistance)](#332-shard-integrity-second-preimage-resistance)
+        - [3.3.3 Transfer Confidentiality (IND-CPA)](#333-transfer-confidentiality-ind-cpa)
+        - [3.3.4 Commitment Non-Repudiation (EUF-CMA)](#334-commitment-non-repudiation-euf-cma)
+        - [3.3.5 Threshold Secrecy (Information-Theoretic)](#335-threshold-secrecy-information-theoretic)
+        - [3.3.6 Transfer Immutability (Composite Game)](#336-transfer-immutability-composite-game)
+        - [3.3.7 Ephemeral Sender Forward Secrecy](#337-ephemeral-sender-forward-secrecy)
+        - [3.3.8 Access Control Policy Integrity](#338-access-control-policy-integrity)
+        - [3.3.9 Multi-Receiver Independence](#339-multi-receiver-independence)
+        - [3.3.10 What Cannot Be Formally Proven](#3310-what-cannot-be-formally-proven)
 - [4. Immutability Guarantees](#4-immutability-guarantees)
-  - [4.1 Why Immutability Is Inherent](#41-why-immutability-is-inherent)
-  - [4.2 Versioning vs. Mutation](#42-versioning-vs-mutation)
-  - [4.3 Immutability ≠ Availability](#43-immutability--availability)
+    - [4.1 Why Immutability Is Inherent](#41-why-immutability-is-inherent)
+    - [4.2 Versioning vs. Mutation](#42-versioning-vs-mutation)
+    - [4.3 Immutability ≠ Availability](#43-immutability--availability)
 - [5. Commitment Network](#5-commitment-network)
-  - [5.1 Bootstrap: How the Network Starts](#51-bootstrap-how-the-network-starts)
-    - [5.1.1 Genesis Configuration](#511-genesis-configuration)
-    - [5.1.2 Why Permissioned Genesis?](#512-why-permissioned-genesis)
-    - [5.1.3 Progressive Decentralization](#513-progressive-decentralization)
-    - [5.1.4 Commitment Log Trust Model](#514-commitment-log-trust-model)
-      - [5.1.4.1 Minimum Conformance Requirements (CT-Style Merkle Log)](#5141-minimum-conformance-requirements-ct-style-merkle-log)
-      - [5.1.4.2 Fork Detection and Consistency Verification](#5142-fork-detection-and-consistency-verification)
-  - [5.2 Sybil Resistance](#52-sybil-resistance)
-    - [5.2.1 Layer 1: Identity Verification](#521-layer-1-identity-verification)
-    - [5.2.2 Layer 2: Storage Proofs](#522-layer-2-storage-proofs)
-    - [5.2.3 Audit Protocol](#523-audit-protocol)
-  - [5.3 Collusion Resistance](#53-collusion-resistance)
-    - [5.3.1 Pre-Option-C (Broken)](#531-pre-option-c-broken)
-    - [5.3.2 Post-Option-C (Mitigated)](#532-post-option-c-mitigated)
-  - [5.4 Data Availability](#54-data-availability)
-    - [5.4.1 Availability Model](#541-availability-model)
-      - [5.4.1.1 Correlated Failure Model](#5411-correlated-failure-model)
-    - [5.4.2 Failure Modes and Repair](#542-failure-modes-and-repair)
-    - [5.4.3 The CAP Theorem and LTP](#543-the-cap-theorem-and-ltp)
-    - [5.4.4 Availability vs. Permanence](#544-availability-vs-permanence)
-  - [5.5 Network Economics (Interface, Not Implementation)](#55-network-economics-interface-not-implementation)
+    - [5.1 Bootstrap: How the Network Starts](#51-bootstrap-how-the-network-starts)
+        - [5.1.1 Genesis Configuration](#511-genesis-configuration)
+        - [5.1.2 Why Permissioned Genesis?](#512-why-permissioned-genesis)
+        - [5.1.3 Progressive Decentralization](#513-progressive-decentralization)
+        - [5.1.4 Commitment Log Trust Model](#514-commitment-log-trust-model)
+            - [5.1.4.1 Minimum Conformance Requirements (CT-Style Merkle Log)](#5141-minimum-conformance-requirements-ct-style-merkle-log)
+            - [5.1.4.2 Fork Detection and Consistency Verification](#5142-fork-detection-and-consistency-verification)
+    - [5.2 Sybil Resistance](#52-sybil-resistance)
+        - [5.2.1 Layer 1: Identity Verification](#521-layer-1-identity-verification)
+        - [5.2.2 Layer 2: Storage Proofs](#522-layer-2-storage-proofs)
+        - [5.2.3 Audit Protocol](#523-audit-protocol)
+    - [5.3 Collusion Resistance](#53-collusion-resistance)
+        - [5.3.1 Pre-Option-C (Broken)](#531-pre-option-c-broken)
+        - [5.3.2 Post-Option-C (Mitigated)](#532-post-option-c-mitigated)
+    - [5.4 Data Availability](#54-data-availability)
+        - [5.4.1 Availability Model](#541-availability-model)
+            - [5.4.1.1 Correlated Failure Model](#5411-correlated-failure-model)
+        - [5.4.2 Failure Modes and Repair](#542-failure-modes-and-repair)
+        - [5.4.3 The CAP Theorem and LTP](#543-the-cap-theorem-and-ltp)
+        - [5.4.4 Availability vs. Permanence](#544-availability-vs-permanence)
+    - [5.5 Network Economics (Interface, Not Implementation)](#55-network-economics-interface-not-implementation)
+        - [5.5.1 Storage Cost Decomposition](#551-storage-cost-decomposition)
+        - [5.5.2 Incentive Alignment](#552-incentive-alignment)
+        - [5.5.3 Audit Mechanism](#553-audit-mechanism)
+        - [5.5.4 Multi-Receiver Amortization](#554-multi-receiver-amortization)
+        - [5.5.5 TTL and Renewal](#555-ttl-and-renewal)
 - [6. Breaking the Constraints](#6-breaking-the-constraints)
-  - [6.1 Latency](#61-latency)
-  - [6.2 Geographic Distance](#62-geographic-distance)
-  - [6.3 Computing Power](#63-computing-power)
-  - [6.4 Formal Cost Model](#64-formal-cost-model)
+    - [6.1 Latency](#61-latency)
+    - [6.2 Geographic Distance](#62-geographic-distance)
+    - [6.3 Computing Power](#63-computing-power)
+    - [6.4 Formal Cost Model](#64-formal-cost-model)
+    - [6.5 Empirical Benchmarks](#65-empirical-benchmarks)
+        - [6.5.1 Primitive Component Benchmarks](#651-primitive-component-benchmarks)
+        - [6.5.2 Cryptographic Key and Signature Sizes](#652-cryptographic-key-and-signature-sizes)
+        - [6.5.3 Lattice Key Sizes and Seal / Unseal Performance](#653-lattice-key-sizes-and-seal--unseal-performance)
+        - [6.5.4 End-to-End Phase Timings](#654-end-to-end-phase-timings)
 - [7. Comparison with Existing Approaches](#7-comparison-with-existing-approaches)
 - [8. Related Work and Prior Art](#8-related-work-and-prior-art)
-  - [8.1 Content-Addressed Storage](#81-content-addressed-storage)
-  - [8.2 Erasure-Coded Distributed Storage](#82-erasure-coded-distributed-storage)
-  - [8.3 Append-Only Commitment Logs](#83-append-only-commitment-logs)
-  - [8.4 Capability-Based Security](#84-capability-based-security)
-  - [8.5 Peer-to-Peer Content Distribution](#85-peer-to-peer-content-distribution)
-  - [8.6 Hybrid and Convergent Systems](#86-hybrid-and-convergent-systems)
-  - [8.7 What LTP Contributes](#87-what-ltp-contributes)
-  - [References](#references)
+    - [8.1 Content-Addressed Storage](#81-content-addressed-storage)
+    - [8.2 Erasure-Coded Distributed Storage](#82-erasure-coded-distributed-storage)
+    - [8.3 Append-Only Commitment Logs](#83-append-only-commitment-logs)
+    - [8.4 Capability-Based Security](#84-capability-based-security)
+    - [8.5 Peer-to-Peer Content Distribution](#85-peer-to-peer-content-distribution)
+    - [8.6 Hybrid and Convergent Systems](#86-hybrid-and-convergent-systems)
+    - [8.7 What LTP Contributes](#87-what-ltp-contributes)
+    - [References](#references)
 - [9. Use Cases](#9-use-cases)
-  - [9.1 Large File Fan-Out](#91-large-file-fan-out)
-  - [9.2 Immutable Audit Trail](#92-immutable-audit-trail)
-  - [9.3 Secure Messaging](#93-secure-messaging)
-  - [9.4 State Synchronization](#94-state-synchronization)
-  - [9.5 High-Latency Link Optimization](#95-high-latency-link-optimization)
+    - [9.1 Large File Fan-Out](#91-large-file-fan-out)
+    - [9.2 Immutable Audit Trail](#92-immutable-audit-trail)
+    - [9.3 Secure Messaging](#93-secure-messaging)
+    - [9.4 State Synchronization](#94-state-synchronization)
+    - [9.5 High-Latency Link Optimization](#95-high-latency-link-optimization)
 - [10. Open Questions](#10-open-questions)
 - [11. Conclusion](#11-conclusion)
+
+---
+
+**Appendices**
+
 - [Appendix A: High-Latency Link Optimization (Thought Experiment)](#appendix-a-high-latency-link-optimization-thought-experiment)
 
 ---
@@ -345,12 +370,27 @@ with the parameters above. Implementations MUST NOT use a different primitive po
 generator, or matrix construction and claim conformance with this identifier.
 
 **Interoperability test vector.** Encoding a 4-byte entity `[0x01, 0x02, 0x03, 0x04]`
-with $n=4$, $k=2$ under these parameters produces the following shards (in hex):
-- Shard 0 ($\alpha^0 = 1$): `0102`
-- Shard 1 ($\alpha^1 = 2$): `0x03 0x08`  *(GF(2⁸) multiplication: 2×01 XOR 1×02, 2×03 XOR 1×04)*
+with $n=4$, $k=2$ under these parameters produces the following shards (in hex). The entity
+is split into $k=2$ coefficient chunks: $c_0 = [\texttt{0x01}, \texttt{0x02}]$,
+$c_1 = [\texttt{0x03}, \texttt{0x04}]$. For each byte position $b$, the encoding evaluates
+$p_b(x) = c_0[b] \oplus (c_1[b] \otimes_{\text{GF}} x)$ at evaluation points
+$\alpha^i$. All arithmetic is in GF(2⁸) under 0x11d (addition = XOR, multiplication = finite
+field multiply).
+
+- Shard 0 ($\alpha^0 = 1$): `0x02 0x06`  *($p_0(1) = \texttt{0x01} \oplus \texttt{0x03} = \texttt{0x02}$, $p_1(1) = \texttt{0x02} \oplus \texttt{0x04} = \texttt{0x06}$)*
+- Shard 1 ($\alpha^1 = 2$): `0x07 0x0A`  *($p_0(2) = \texttt{0x01} \oplus (2 \otimes_{\text{GF}} \texttt{0x03}) = \texttt{0x01} \oplus \texttt{0x06} = \texttt{0x07}$, $p_1(2) = \texttt{0x02} \oplus (2 \otimes_{\text{GF}} \texttt{0x04}) = \texttt{0x02} \oplus \texttt{0x08} = \texttt{0x0A}$)*
+- Shard 2 ($\alpha^2 = 4$): `0x0D 0x12`  *($p_0(4) = \texttt{0x01} \oplus (4 \otimes_{\text{GF}} \texttt{0x03}) = \texttt{0x01} \oplus \texttt{0x0C} = \texttt{0x0D}$, $p_1(4) = \texttt{0x02} \oplus (4 \otimes_{\text{GF}} \texttt{0x04}) = \texttt{0x02} \oplus \texttt{0x10} = \texttt{0x12}$)*
+- Shard 3 ($\alpha^3 = 8$): `0x19 0x22`  *($p_0(8) = \texttt{0x01} \oplus (8 \otimes_{\text{GF}} \texttt{0x03}) = \texttt{0x01} \oplus \texttt{0x18} = \texttt{0x19}$, $p_1(8) = \texttt{0x02} \oplus (8 \otimes_{\text{GF}} \texttt{0x04}) = \texttt{0x02} \oplus \texttt{0x20} = \texttt{0x22}$)*
 - Any 2 of 4 shards reconstruct the original 4 bytes.
 
-*Implementations SHOULD validate against this test vector before deployment.*
+Note: Because the encoding is **non-systematic**, even shard 0 (at evaluation point
+$\alpha^0 = 1$) computes $c_0[b] \oplus c_1[b]$, which does not equal the raw data chunk
+unless $c_1[b] = 0$. Implementations that produce raw data chunks as the first $k$ shards
+are implementing a *systematic* code, which is not conformant.
+
+*Implementations MUST validate against this test vector before deployment. Verification
+against an independent GF(2⁸) library (e.g., `galois` in Python, `leopard-rs` in Rust)
+is strongly recommended.*
 
 **Security Invariant — Nonce Derivation:**
 
@@ -373,7 +413,9 @@ seed-state cloning (e.g., VM snapshot/restore) or cached CEK reuse across retry 
 
 **CEK reuse across entities is mitigated** by the nonce derivation scheme: two different
 entities with the same CEK but different entity_ids produce different nonces, so their
-(CEK, nonce) pairs never collide. CEKs MUST still be generated fresh per entity from a
+(CEK, nonce) pairs collide with negligible probability, bounded by $q^2 / 2^{97}$ under the
+random oracle model, where $q$ is the number of (entity\_id, shard\_index) pairs encrypted
+under the same CEK. CEKs MUST still be generated fresh per entity from a
 CSPRNG (e.g., `os.urandom`, `/dev/urandom`, `CryptGenRandom`) as a defense-in-depth
 measure. Each commit operation MUST generate a fresh CEK regardless of content or entity_id.
 Implementations SHOULD validate that the CEK is not degenerate (all-zero, all-one).
@@ -658,11 +700,13 @@ Estimates are based on published Groth16 benchmarks for comparable Poseidon circ
 #### 3.2.3 Security Properties
 
 **EntityID privacy (hiding).** Under the zero-knowledge property of Groth16 and the
-preimage resistance of Poseidon, the public log entry `(blind_id, zk_proof)` is
+hiding property of the Poseidon commitment scheme $C(x; r) = \text{Poseidon}(x \| r)$,
+the public log entry `(blind_id, zk_proof)` is
 computationally indistinguishable from `(random, simulated_proof)` to any PPT observer.
 An adversary who knows candidate entities $(e_0, e_1)$ cannot match either against the
-log entry — entity_id is not present, and Poseidon preimage resistance prevents inverting
-blind_id. The EntityID fingerprinting attack from §3.3.3 is neutralized.
+log entry — entity_id is not present, and the hiding property of $C(x; r)$ ensures that
+$C(x; r)$ is computationally indistinguishable from uniform when $r$ is drawn uniformly
+from $\{0,1\}^{256}$. The EntityID fingerprinting attack from §3.3.3 is neutralized.
 
 **Binding (immutability preserved).** By the binding property of the Poseidon commitment
 scheme and the soundness of Groth16, a sender cannot open blind_id to two distinct entity_ids
@@ -722,6 +766,12 @@ $\mathcal{A}$ denotes a PPT (probabilistic polynomial time) adversary, $\mathsf{
 denotes a negligible function in security parameter $\lambda$, and $\mathsf{Adv}^{X}_{\mathcal{A}}$
 denotes $\mathcal{A}$'s advantage in game $X$.
 
+**Note on theorem numbering.** The theorems in this section are numbered 3–8. Theorems 1
+and 2 are reserved for the informal Corollary (Immutability) and Remark (Availability
+Boundary) in §4.3, which are prose restatements of results proved here rather than
+independent formal results. The numbering is kept consistent so that cross-references
+in §4 align with the formal proofs in §3.3.
+
 **Trust Model Assumption (applies to all theorems in this section).** All theorems below
 assume an honest append-only commitment log: once a commitment record is accepted at position
 $i$, no party can modify it or insert a different record at position $i$, and all honest
@@ -757,20 +807,64 @@ $$\mathsf{Adv}^{\text{IMM}}_{\mathcal{A}}(\lambda) \leq \mathsf{Adv}^{\text{CR}}
 
 where $\mathsf{Adv}^{\text{CR}}_{H}$ is the collision-resistance advantage against $H$.
 
-*Proof.* Reduction: Given $\mathcal{A}$ that wins IMM, construct $\mathcal{B}$ that breaks
-collision resistance of $H$. $\mathcal{B}$ runs $\mathcal{A}$ and receives $(e, e')$ with
-$e \neq e'$ and $H(\text{encode}(e)) = H(\text{encode}(e'))$. Since $e \neq e'$ implies
-$\text{encode}(e) \neq \text{encode}(e')$ (encoding is injective), $\mathcal{B}$ outputs
-$(\text{encode}(e), \text{encode}(e'))$ as a collision for $H$. ∎
+*Proof.* We construct a PPT reduction $\mathcal{B}^H$ that uses any IMM adversary $\mathcal{A}$
+as a black-box subroutine to break collision resistance of $H$.
+
+**Algorithm $\mathcal{B}^H(1^\lambda)$:**
+1. Forward the hash function $H$ and all protocol parameters to $\mathcal{A}(1^\lambda)$.
+2. Receive the pair $(e, e')$ output by $\mathcal{A}$.
+3. Compute $m \leftarrow \text{encode}(e)$ and $m' \leftarrow \text{encode}(e')$.
+4. Output the pair $(m, m')$.
+
+**Correctness.** If $\mathcal{A}$ wins the IMM game, then by definition $e \neq e'$ and
+$\text{EntityID}(e) = \text{EntityID}(e')$, i.e., $H(\text{encode}(e)) = H(\text{encode}(e'))$.
+The entity encoding function $\text{encode} : \mathcal{E} \to \{0,1\}^*$ is injective —
+distinct entities $(e \neq e')$ produce distinct canonical byte representations, since
+content, shape, and timestamp are all encoded deterministically and unambiguously into
+the input. Therefore $e \neq e'$ implies $m \neq m'$, and $(m, m')$ is a valid
+collision for $H$.
+
+**Probability.** Every IMM win by $\mathcal{A}$ produces a valid CR collision for $\mathcal{B}$:
+
+$$\Pr[\mathcal{B} \text{ wins CR}] = \Pr[\mathcal{A} \text{ wins IMM}]$$
+
+$$\therefore \quad \mathsf{Adv}^{\text{IMM}}_\mathcal{A}(\lambda) \leq \mathsf{Adv}^{\text{CR}}_H(\lambda)$$
+
+**Efficiency.** $\mathcal{B}$ is PPT: it runs $\mathcal{A}$ once (PPT by assumption) and performs
+$O(1)$ additional computation. ∎
 
 **Concrete security.** The theorem holds for any $n$-bit collision-resistant $H$. The
 canonical choice is **BLAKE3-256** ($n = 256$); BLAKE2b-256 is an equally valid alternative
-with identical output length and equivalent security parameters (both provide 128-bit
-classical / 128-bit post-quantum collision resistance). The birthday bound gives
-$\mathsf{Adv}^{\text{CR}}_{H} \leq q^2 / 2^{257}$ where $q$ is the number of hash
-evaluations. At $q = 2^{128}$ (computational limit): $\mathsf{Adv} \approx 2^{-1}$
-(infeasible in practice). Grover's algorithm reduces preimage search to $O(2^{128})$
-quantum queries but does **not** improve the birthday bound for collisions.
+with identical output length and equivalent security parameters. The classical birthday
+bound gives $\mathsf{Adv}^{\text{CR}}_{H} \leq q^2 / 2^{257}$ where $q$ is the number of
+hash evaluations. At $q = 2^{128}$ (computational limit): $\mathsf{Adv} \approx 2^{-1}$
+(infeasible in practice).
+
+**Post-quantum collision resistance.** Grover's algorithm reduces preimage search to
+$O(2^{128})$ quantum queries but targets preimages, not collisions. The
+Brassard–Høyer–Tapp (BHT) quantum collision-finding algorithm [BHT98] achieves query
+complexity $O(N^{1/3})$ for finding collisions in an $N$-element domain; Aaronson and
+Shi [AS04] proved the matching lower bound $\Omega(N^{1/3})$, establishing BHT as
+asymptotically optimal. For a 256-bit hash:
+
+$$O((2^{256})^{1/3}) = O(2^{85.3})$$
+
+The correct post-quantum security characterization:
+
+| Property | Classical Security | Post-Quantum Security |
+|:---------|:-----------------:|:--------------------:|
+| Preimage resistance (BLAKE3-256) | 256 bits | 128 bits (Grover) |
+| Collision resistance (BLAKE3-256) | 128 bits (birthday) | **~85 bits (BHT)** |
+
+The ~85-bit quantum collision resistance remains well above any practical attack threshold
+and does not threaten the protocol's security margins. However, preimage resistance and
+collision resistance have different post-quantum security levels.
+
+> [BHT98] Brassard, G., Høyer, P., Tapp, A. "Quantum Cryptanalysis of Hash and
+> Claw-Free Functions." LATIN 1998.
+>
+> [AS04] Aaronson, S., Shi, Y. "Quantum Lower Bounds for the Collision and the
+> Element Distinctness Problems." J. ACM, 2004.
 
 #### 3.3.2 Shard Integrity (Second-Preimage Resistance)
 
@@ -794,14 +888,9 @@ $$\mathsf{Adv}^{\text{SINT}}_{\mathcal{A}}(\lambda) \leq \mathsf{Adv}^{\text{SPR
 where $\mathsf{Adv}^{\text{SPR}}_{H}$ is the second-preimage resistance advantage and
 $\mathsf{Adv}^{\text{AUTH}}_{\text{AEAD}}$ is the AEAD authentication advantage.
 
-*Proof.* $\mathcal{A}$ must either: (a) find $s_i'$ that collides in $H$ (breaking SPR), or
-(b) forge an AEAD ciphertext that decrypts to $s_i' \neq s_i$ (breaking AEAD authenticity).
-These are independent events; the advantage is bounded by their sum. ∎
+*Proof.* Winning the SINT game requires the adversary to pass **both** checks simultaneously: the submitted $s_i'$ must produce a hash collision ($H(s_i' \| \text{entity\_id} \| i) = H(s_i \| \text{entity\_id} \| i)$, targeting SPR of $H$) **and** the corresponding AEAD ciphertext must carry a valid authentication tag (targeting AEAD authenticity). Let $E_1$ be the event that the adversary breaks SPR and $E_2$ be the event that it forges a valid AEAD tag. Since both conditions are required simultaneously, $\Pr[\text{win}] = \Pr[E_1 \cap E_2] \leq \min(\Pr[E_1], \Pr[E_2]) \leq \mathsf{Adv}^{\text{SPR}}_{H} + \mathsf{Adv}^{\text{AUTH}}_{\text{AEAD}}$. The sum bound is conservative but valid ($\min(a,b) \leq a + b$ for non-negative $a, b$); the actual advantage is more tightly bounded by $\min(\mathsf{Adv}^{\text{SPR}}_{H},\, \mathsf{Adv}^{\text{AUTH}}_{\text{AEAD}})$. ∎
 
-**Note (double protection).** Even without AEAD, content-addressing catches substitution.
-AEAD adds a second layer: the AEAD tag authenticates each shard independently, so a
-compromised commitment node cannot serve a modified shard that passes decryption. Both
-layers must be defeated simultaneously.
+**Note (double protection).** Content-addressing and AEAD authentication form two independent barriers. An adversary who breaks only one check does not win the SINT game — both must be defeated simultaneously. This makes the protocol resilient against adversaries who can break either primitive in isolation.
 
 #### 3.3.3 Transfer Confidentiality (IND-CPA)
 
@@ -846,21 +935,88 @@ into two independent attack surfaces:
    AEAD-encrypted shards (i.e., excluding the entity_id fingerprinting path), for any
    PPT adversary $\mathcal{A}$:
 
-$$\mathsf{Adv}^{\text{TCONF,enc}}_{\mathcal{A}}(\lambda) \leq 2 \cdot \mathsf{Adv}^{\text{IND-CCA}}_{\text{ML-KEM}}(\lambda) + \mathsf{Adv}^{\text{IND-CPA}}_{\text{AEAD}}(\lambda)$$
+$$\mathsf{Adv}^{\text{TCONF,enc}}_{\mathcal{A}}(\lambda) \leq \mathsf{Adv}^{\text{IND-CCA}}_{\text{ML-KEM}}(\lambda) + \mathsf{Adv}^{\text{IND-CPA}}_{\text{AEAD}}(\lambda)$$
 
-*Proof sketch (encrypted components only).* We proceed via a sequence of games, treating
-entity_id as a fixed public value and bounding only attacks on the cryptographic components:
+*Proof (encrypted components only; entity_id fingerprinting is separately acknowledged above
+as $\mathsf{Adv}^{\text{ID}}_\mathcal{A} = 1$, not bounded here).* We proceed via a hybrid
+argument through three games with explicit reductions for each transition. Let
+$p_i = \Pr[\mathcal{A} \text{ outputs } 1 \mid \text{Game}_i]$.
 
-- **Game 0** = TCONF restricted to attacks on the sealed key and AEAD shards.
-- **Game 1**: Replace ML-KEM shared secret with random. By ML-KEM IND-CCA security,
-  $|\Pr[G_0] - \Pr[G_1]| \leq \mathsf{Adv}^{\text{IND-CCA}}_{\text{ML-KEM}}$.
-  Now the sealed key is a random encryption — independent of $b$.
-- **Game 2**: Replace AEAD encryptions of shards with encryptions of zeros. By AEAD
-  IND-CPA security, $|\Pr[G_1] - \Pr[G_2]| \leq \mathsf{Adv}^{\text{IND-CPA}}_{\text{AEAD}}$.
-  Now the shard ciphertexts are independent of $b$.
+**Game 0** (real protocol, encrypted-component view): Same as TCONF but $\mathcal{A}$'s
+entity_id fingerprinting path is excluded — $\mathcal{A}$'s advantage is derived entirely
+from the sealed lattice key and AEAD-encrypted shards.
 
-In Game 2, restricted to the encrypted components, the adversary's view is independent of
-$b$, so $\Pr[G_2] = 1/2$. ∎
+---
+
+**Game 0 → Game 1: Replace ML-KEM shared secret with uniform random.**
+
+We construct $\mathcal{B}_\text{KEM}$ that uses $\mathcal{A}$ to break ML-KEM IND-CCA.
+
+**Algorithm $\mathcal{B}_\text{KEM}^\mathcal{A}$** (receives ML-KEM challenge $(ek^*, ct^*, K^*)$
+where $K^*$ is either the real shared secret or a uniformly random value):
+1. Set the receiver's encapsulation key to $ek^*$. Generate the sender's ML-DSA keypair
+   $(vk, sk)$ honestly.
+2. Run $\mathcal{A}(1^\lambda)$ to receive $(e_0, e_1)$. Sample $b \leftarrow \{0,1\}$.
+3. **COMMIT phase:** RS-encode $e_b$ into shards. Sample a fresh CEK. AEAD-encrypt each shard
+   under CEK with nonce $\eta_i = H(\text{CEK} \| entity\_id \| i)[{:}\text{nonce\_len}]$.
+   Sign and write the commitment record.
+4. **LATTICE phase:** Construct inner\_payload $= (entity\_id_b, \text{CEK}, commitment\_ref,
+   policy)$. Use $K^*$ as the ML-KEM shared secret: compute nonce, AEAD-encrypt
+   inner\_payload under $K^*$. Set sealed\_key $= (ct^*, \mathsf{AEAD}_{K^*}(\text{inner\_payload}))$.
+5. Give $\mathcal{A}$ the commitment log entry, all shard ciphertexts, and sealed\_key.
+   Receive $b'$ from $\mathcal{A}$.
+6. Output $1$ if $b' = b$, else $0$.
+
+If $K^*$ is the real ML-KEM shared secret, $\mathcal{A}$'s view is identical to Game 0.
+If $K^*$ is uniform random, the sealed key is independent of the inner payload's content
+(hence independent of $b$) — this is Game 1. Therefore:
+
+$$|p_0 - p_1| \leq \mathsf{Adv}^{\text{IND-CCA}}_{\text{ML-KEM}}(\lambda)$$
+
+---
+
+**Game 1 → Game 2: Replace AEAD shard ciphertexts with encryptions of zeros.**
+
+In Game 1, the sealed key is keyed by a uniform random value — already independent of $b$.
+We now make the shard ciphertexts independent of $b$ as well.
+
+**Algorithm $\mathcal{B}_\text{AEAD}^\mathcal{A}$** (receives AEAD left-or-right oracle
+$\mathsf{LR}_{K_\text{CEK}}(\cdot, \cdot, \cdot)$ for unknown key $K_\text{CEK}$):
+1. Generate all keypairs honestly. Run $\mathcal{A}$ to receive $(e_0, e_1)$.
+   Sample $b \leftarrow \{0,1\}$.
+2. RS-encode $e_b$ to get plaintext shards $\{s_i^{(b)}\}_{i=0}^{n-1}$.
+   Compute nonces $\eta_i = H(\text{CEK} \| entity\_id \| i)[{:}\text{nonce\_len}]$.
+3. For each shard $i$, submit $(s_i^{(b)},\ 0^{|s_i|},\ \eta_i)$ to $\mathsf{LR}$;
+   receive challenge ciphertext $c_i$.
+4. Simulate Game 1: replace sealed key with an independently random value (independent of $b$,
+   consistent with Game 1).
+5. Give $\mathcal{A}$ the sealed key (random) and $\{c_i\}$. Receive $b'$.
+6. Output $b'$ as $\mathcal{B}_\text{AEAD}$'s distinguisher bit.
+
+If $\mathsf{LR}$ encrypts the left input (real shards), $\mathcal{A}$'s view is Game 1.
+If $\mathsf{LR}$ encrypts the right input (all zeros), $\mathcal{A}$'s view is Game 2.
+Therefore:
+
+$$|p_1 - p_2| \leq \mathsf{Adv}^{\text{IND-CPA}}_{\text{AEAD}}(\lambda)$$
+
+---
+
+**Game 2 analysis.** In Game 2, the sealed key is uniformly random (independent of $b$)
+and all shard ciphertexts are encryptions of the zero string (independent of $b$).
+Restricted to encrypted components, $\mathcal{A}$'s entire view is independent of $b$, so
+$p_2 = 1/2$ exactly.
+
+**Combining.** By the triangle inequality:
+
+$$\left|\Pr[\mathcal{A} \text{ wins Game 0}] - \frac{1}{2}\right|
+  = |p_0 - \tfrac{1}{2}|
+  \leq |p_0 - p_1| + |p_1 - p_2| + |p_2 - \tfrac{1}{2}|
+  = |p_0 - p_1| + |p_1 - p_2|$$
+
+$$\leq \mathsf{Adv}^{\text{IND-CCA}}_{\text{ML-KEM}}(\lambda) + \mathsf{Adv}^{\text{IND-CPA}}_{\text{AEAD}}(\lambda)$$
+
+Both reductions are PPT: each runs $\mathcal{A}$ once and performs $O(n)$ additional
+operations (one per shard). ∎
 
 **Practical security.** For most real-world entities (large files, cryptographic keys,
 rich documents), the entity space has sufficient min-entropy that EntityID fingerprinting
@@ -914,32 +1070,49 @@ $\mathsf{Game}_{\mathcal{A}}^{\text{TSEC}}$ proceeds as follows:
 
 ```
 Game TSEC:
-  1. Adversary A chooses two messages (m_0, m_1) of equal length.
-  2. Challenger flips coin b ∈ {0, 1}, erasure-encodes m_b into n shards.
-  3. A receives any t < k shards of her choice (adaptive or non-adaptive).
-  4. A outputs guess b'.
-  5. A wins if b' = b.
+  1. Challenger picks a uniformly random entity e from the entity space.
+  2. Challenger erasure-encodes e into n shards {s_0, ..., s_{n-1}}.
+  3. Adversary A (computationally unbounded) receives any t < k shards of
+     her choice (adaptive or non-adaptive). A has no prior knowledge of e.
+  4. A outputs any function of the observed shards.
+  5. A wins if her output reveals any information about e beyond the prior
+     distribution (i.e., if the posterior distribution of e differs from
+     the prior).
 ```
 
-**Theorem 7 (Threshold Secrecy).** For any adversary $\mathcal{A}$ (computationally unbounded):
+**Theorem 7 (Threshold Secrecy — MDS Secrecy).** For any adversary $\mathcal{A}$ (computationally unbounded, including quantum), observing any $t < k$ shards of a uniformly random entity $e$:
 
-$$\mathsf{Adv}^{\text{TSEC}}_{\mathcal{A}} = 0 \quad \text{for } t < k$$
+$$\Pr[M = e \mid \text{any } t < k \text{ shards}] = \Pr[M = e]$$
+
+The conditional distribution of $e$ given any $t < k$ observed shards is identical to its prior distribution. Equivalently, $\mathsf{Adv}^{\text{TSEC}}_{\mathcal{A}} = 0$.
 
 *Proof.* The Vandermonde encoding evaluates a degree-$(k-1)$ polynomial $p(x) = \sum_{j=0}^{k-1} c_j x^j$
 over GF(256) at $n$ distinct points. Any $t < k$ evaluations leave $k - t \geq 1$ degrees
-of freedom. For every candidate message $m$, there exists a unique polynomial consistent
-with the observed shards. Therefore:
+of freedom. Formally: for any set $T$ of $t < k$ evaluation points and any observed values
+at those points, exactly $256^{k-t}$ polynomials of degree at most $k - 1$ are consistent
+with those evaluations. Since the entity $e$ is the coefficient vector $(c_0, \ldots, c_{k-1})$
+drawn uniformly at random, and the number of consistent polynomials is the same regardless of
+the true $e$, every candidate entity is equally consistent with the observed shards. The
+posterior distribution of $e$ is therefore identical to the prior, giving $\mathsf{Adv}^{\text{TSEC}}_{\mathcal{A}} = 0$.
+This is the **MDS (Maximum Distance Separable) secrecy property** of Reed-Solomon codes —
+it holds against adversaries with unlimited computational power, including quantum computers. ∎
 
-$$\Pr[M = m_b \mid \text{any } t < k \text{ shards}] = \Pr[M = m_b]$$
+**Note on chosen-message distinguishing.** The TSEC game is stated for an adversary without
+prior knowledge of $e$ — the case that arises in practice when an attacker compromises fewer
+than $k$ commitment nodes but does not know what was committed. An adversary who already knows
+the set of candidate entities can distinguish trivially: since the Vandermonde encoding is
+deterministic, computing the expected shard for each candidate and comparing against the
+observed shard identifies the encoding with certainty. This is not a weakness of the
+construction — it is intentional. The protocol relies on **AEAD encryption (Layer 4)** as the
+primary confidentiality guarantee against adversaries who may know or guess candidate entities.
+The MDS threshold secrecy property provides a second line of defense for the specific case
+where an adversary has obtained the CEK but controls fewer than $k$ commitment nodes.
 
-This is a **perfect secrecy** (Shannon-sense) result — it holds against adversaries with
-unlimited computational power, including quantum computers. It is the MDS (Maximum Distance
-Separable) property of Reed-Solomon codes. ∎
-
-**In LTP's context:** Even if an adversary compromises $k - 1$ commitment nodes and decrypts 
-the AEAD ciphertexts (by also obtaining the CEK), the $k - 1$ plaintext shards reveal zero 
-information about the entity. Information-theoretic secrecy provides a second line of defense
-behind AEAD encryption.
+**In LTP's context:** Even if an adversary compromises $k - 1$ commitment nodes and decrypts
+the AEAD ciphertexts (by also obtaining the CEK) without prior knowledge of the entity,
+the $k - 1$ plaintext shards reveal zero information about the entity. This information-theoretic
+guarantee is unconditional — it holds against quantum computers — and provides defense in
+depth behind AEAD encryption.
 
 #### 3.3.6 Transfer Immutability (Composite Game)
 
@@ -964,30 +1137,327 @@ Game TIMM:
 
 $$\mathsf{Adv}^{\text{TIMM}}_{\mathcal{A}}(\lambda) \leq \mathsf{Adv}^{\text{CR}}_{H}(\lambda) + \mathsf{Adv}^{\text{EUF-CMA}}_{\text{ML-DSA}}(\lambda) + \mathsf{Adv}^{\text{AUTH}}_{\text{AEAD}}(\lambda) + \mathsf{Adv}^{\text{IND-CCA}}_{\text{ML-KEM}}(\lambda)$$
 
-*Proof.* The adversary must defeat at least one of four barriers:
+*Proof.* We partition $\mathcal{A}$'s winning strategies into four exhaustive attack paths
+and construct an explicit PPT reduction for each.
 
-1. **Unseal the lattice key** to learn the CEK and entity_id → requires breaking ML-KEM
-   IND-CCA ($\mathsf{Adv}^{\text{IND-CCA}}_{\text{ML-KEM}}$).
+**Case analysis.** For the receiver to accept $e' \neq e$, the MATERIALIZE phase must
+complete without aborting. Inspection of the MATERIALIZE algorithm (§2.3.1) reveals
+exactly four conditions that must hold simultaneously for $\mathcal{A}$ to win:
 
-2. **Forge the commitment record** to point to a different Merkle root → requires breaking
-   ML-DSA EUF-CMA ($\mathsf{Adv}^{\text{EUF-CMA}}_{\text{ML-DSA}}$).
+- **Path A:** At least one substituted shard ciphertext $c_i^*$ passes AEAD authentication —
+  i.e., $\mathcal{A}$ forges a valid AEAD tag.
+- **Path B:** A fraudulent commitment record carrying a forged shard\_map\_root is accepted —
+  i.e., $\mathcal{A}$ forges an ML-DSA-65 signature on a message it did not query.
+- **Path C:** $\mathcal{A}$ extracts the CEK from the sealed key and re-encrypts fraudulent
+  shards — i.e., $\mathcal{A}$ breaks ML-KEM IND-CCA.
+- **Path D:** $\mathcal{A}$ produces $e' \neq e$ such that $H(e') = H(e) = entity\_id$,
+  passing the final receiver integrity check — i.e., $\mathcal{A}$ finds a hash collision.
 
-3. **Substitute shard ciphertexts** that decrypt to different plaintext shards → requires
-   breaking AEAD authenticity ($\mathsf{Adv}^{\text{AUTH}}_{\text{AEAD}}$).
+Each path requires breaking exactly one primitive. By the union bound:
 
-4. **Find a different entity $e'$** with $H(e') = H(e)$ that passes the final integrity
-   check → requires breaking collision resistance of $H$
-   ($\mathsf{Adv}^{\text{CR}}_{H}$).
+$$\mathsf{Adv}^{\text{TIMM}}_\mathcal{A} \leq
+  \Pr[\text{Path A}] + \Pr[\text{Path B}] + \Pr[\text{Path C}] + \Pr[\text{Path D}]$$
 
-Since the receiver's MATERIALIZE phase verifies all four (unseal → lookup record → verify
-signature → decrypt shards → verify AEAD tags → reconstruct → check $H(e') = \text{EntityID}$),
-the adversary must break at least one. The advantage is bounded by the sum. ∎
+We bound each term with an explicit reduction.
+
+---
+
+**Reduction $\mathcal{B}_\text{AUTH}$ (Path A $\to$ AEAD authentication forgery):**
+
+$\mathcal{B}_\text{AUTH}$ receives access to an AEAD encryption oracle $\mathsf{Enc}_{K_\text{CEK}}$
+for unknown key $K_\text{CEK}$.
+
+1. Run honest setup. Generate a fresh CEK; use $\mathsf{Enc}_{K_\text{CEK}}$ to encrypt
+   each shard (providing the real AEAD ciphertexts to $\mathcal{A}$).
+2. Run $\mathcal{A}$ through the full TIMM game, simulating the commitment network faithfully.
+3. Observe every shard ciphertext $c_i^*$ that $\mathcal{A}$ delivers to the simulated receiver.
+4. If any $c_i^* \neq c_i$ is accepted by AEAD decryption (i.e., the tag verifies),
+   output $(c_i^*, \eta_i)$ as an AEAD forgery.
+
+If $\mathcal{A}$ wins via Path A, some modified $c_i^*$ passes authentication — a valid
+AEAD forgery. Thus $\Pr[\mathcal{B}_\text{AUTH} \text{ wins}] \geq \Pr[\mathcal{A} \text{ wins via Path A}]$.
+
+---
+
+**Reduction $\mathcal{B}_\text{DSA}$ (Path B $\to$ ML-DSA-65 EUF-CMA forgery):**
+
+$\mathcal{B}_\text{DSA}$ receives ML-DSA-65 challenge key $vk^*$ and signing oracle
+$\mathsf{Sign}_{sk^*}(\cdot)$.
+
+1. Embed $vk^*$ as the sender's verification key. Set up all other components honestly.
+2. Simulate the commitment log: all commitment records legitimately signed by $S$ are signed
+   via queries to $\mathsf{Sign}_{sk^*}$.
+3. Run $\mathcal{A}$ through TIMM. Monitor the commitment log for any record $c^*$ that
+   (a) carries a valid signature verifying under $vk^*$ and (b) was not submitted to
+   $\mathsf{Sign}_{sk^*}$ by $\mathcal{B}_\text{DSA}$.
+4. If such $(c^*, \sigma^*)$ appears and $\mathcal{A}$ wins, output $(c^*, \sigma^*)$ as
+   an EUF-CMA forgery.
+
+If $\mathcal{A}$ wins via Path B, it produced a validly-signed commitment record not
+queried to the oracle — a textbook EUF-CMA forgery. Thus
+$\Pr[\mathcal{B}_\text{DSA} \text{ wins}] \geq \Pr[\mathcal{A} \text{ wins via Path B}]$.
+
+---
+
+**Reduction $\mathcal{B}_\text{KEM}$ (Path C $\to$ ML-KEM IND-CCA):**
+
+$\mathcal{B}_\text{KEM}$ receives ML-KEM IND-CCA challenge $(ek^*, ct^*, K^*)$ and decapsulation
+oracle $\mathsf{Decaps}_{dk^*}(\cdot)$ for queries $ct \neq ct^*$.
+
+1. Set the receiver's encapsulation key to $ek^*$. Generate all other components honestly.
+2. Seal the lattice key using $ct^*$ and encrypt the inner payload under $K^*$. Give $\mathcal{A}$
+   this sealed key. Forward any decapsulation queries from $\mathcal{A}$ (for $ct \neq ct^*$)
+   to $\mathsf{Decaps}_{dk^*}$.
+3. Run $\mathcal{A}$ through TIMM. If $\mathcal{A}$ wins without triggering Path A, B, or D
+   (i.e., wins via extracting the CEK), then $K^*$ was the real shared secret (since if $K^*$
+   were random, the inner payload would be independently encrypted and the CEK would be
+   unrecoverable without breaking AEAD). Output $1$ (real).
+4. Otherwise output $0$ (random).
+
+$\Pr[\mathcal{B}_\text{KEM} \text{ wins IND-CCA}] \geq \Pr[\mathcal{A} \text{ wins via Path C}]$.
+
+---
+
+**Reduction $\mathcal{B}_\text{CR}$ (Path D $\to$ collision resistance of $H$):**
+
+$\mathcal{B}_\text{CR}$ runs the TIMM game honestly.
+
+1. Commit entity $e$ as normal. Record $entity\_id = H(e)$.
+2. Run $\mathcal{A}$ through TIMM. At MATERIALIZE, intercept the reconstructed entity $e'$
+   and the receiver's final check $H(e') \stackrel{?}{=} entity\_id$.
+3. If $\mathcal{A}$ wins and $e' \neq e$ but $H(e') = H(e)$, output $(e', e)$ as a
+   collision for $H$.
+
+$\Pr[\mathcal{B}_\text{CR} \text{ wins CR}] \geq \Pr[\mathcal{A} \text{ wins via Path D}]$.
+
+---
+
+**Combining.** All four reductions are PPT (each runs $\mathcal{A}$ once plus $O(n)$
+overhead). Substituting into the union bound:
+
+$$\mathsf{Adv}^{\text{TIMM}}_\mathcal{A}(\lambda) \leq
+  \mathsf{Adv}^{\text{AUTH}}_\text{AEAD}(\lambda) +
+  \mathsf{Adv}^{\text{EUF-CMA}}_\text{ML-DSA}(\lambda) +
+  \mathsf{Adv}^{\text{IND-CCA}}_\text{ML-KEM}(\lambda) +
+  \mathsf{Adv}^{\text{CR}}_H(\lambda) \qquad \square
 
 **This is LTP's strongest security theorem.** It is a composite reduction that chains four
 standard cryptographic assumptions. Under NIST Level 3 security (ML-KEM-768 + ML-DSA-65
-+ BLAKE3-256), each component provides $\geq 128$ bits of post-quantum security.
++ BLAKE3-256), ML-KEM and ML-DSA each provide $\geq 128$ bits of post-quantum security,
+while BLAKE3-256 provides ~85-bit post-quantum collision resistance (BHT bound) and
+128-bit post-quantum preimage resistance (Grover bound).
 
-#### 3.3.7 What Cannot Be Formally Proven
+#### 3.3.7 Ephemeral Sender Forward Secrecy
+
+**Definition (FS game).** Forward secrecy games measure what an adversary learns by
+compromising long-term state *after* a protocol run. The FS game models compromise of
+the *sender's* post-transfer state.
+
+```
+Game FS:
+  1. Challenger generates receiver R's ML-KEM keypair (ek, dk) and
+     sender S's ML-DSA keypair (vk, sk).
+  2. Sender seals a lattice key to R:
+       (SS, ct) ← Encaps(ek)
+       sealed_key = (ct, AEAD_SS(inner_payload))
+     SS and all Encaps randomness are destroyed immediately after this step.
+  3. Adversary A receives sealed_key and then receives S's long-term
+     state: (sk, vk) and any sender-side state NOT destroyed in step 2.
+  4. A outputs a candidate CEK.
+  5. A wins if the output equals the CEK in inner_payload.
+```
+
+**Theorem 9 (Ephemeral Sender Forward Secrecy).** For any PPT adversary $\mathcal{A}$:
+
+$$\mathsf{Adv}^{\text{FS}}_\mathcal{A}(\lambda) \leq
+  \mathsf{Adv}^{\text{IND-CCA}}_{\text{ML-KEM}}(\lambda) +
+  \mathsf{Adv}^{\text{IND-CPA}}_{\text{AEAD}}(\lambda)$$
+
+*Proof.* After SS and Encaps randomness are destroyed, the sender retains only $(sk, vk)$
+and public parameters — none of which appear in the derivation of SS or CEK. To recover
+CEK from sealed\_key $= (ct, c)$, $\mathcal{A}$ must pursue one of two paths:
+
+**Path 1 (recover SS from ct):** Compute $SS \leftarrow \mathsf{Decaps}(dk, ct)$ to then
+AEAD-decrypt $c$. But $\mathcal{A}$ does not hold $dk$ (only the sender's state was given).
+Recovering SS from $ct$ without $dk$ requires breaking ML-KEM IND-CCA.
+
+Reduction $\mathcal{B}_\text{KEM}$: receives challenge $(ek^*, ct^*, K^*)$. Sets receiver's
+$ek = ek^*$, uses $K^*$ as SS to construct sealed\_key $= (ct^*, \mathsf{AEAD}_{K^*}
+(\text{inner\_payload}))$. Gives $\mathcal{A}$ sealed\_key and sender state. If $K^*$ is
+random, $\mathcal{A}$'s view contains no information about CEK via this path. If $\mathcal{A}$
+recovers CEK, then $K^*$ is real and $\mathcal{B}_\text{KEM}$ wins IND-CCA.
+
+**Path 2 (AEAD-decrypt without SS):** Produce CEK from $c = \mathsf{AEAD}_{SS}
+(\text{inner\_payload})$ without knowing $SS$. This requires breaking AEAD IND-CPA.
+
+Both reductions are PPT. By the union bound, the stated bound holds. ∎
+
+**Critical limitation — receiver DK compromise does not provide forward secrecy.**
+The FS game above gives the adversary the *sender's* long-term state, not the receiver's.
+This is intentional: it correctly models sender-side forward secrecy.
+
+**LTP does NOT provide forward secrecy against receiver DK compromise.** If a receiver's
+decapsulation key $dk$ is compromised, the adversary can compute
+$SS \leftarrow \mathsf{Decaps}(dk, ct)$ on any stored ciphertext $ct$ from sealed\_key
+and then AEAD-decrypt the inner payload to extract the CEK. All historical sealed keys
+issued to that receiver's $ek$ are retrospectively decryptable.
+
+This is a fundamental property of static-key KEM schemes. True forward secrecy against the
+decapsulating party requires the decapsulator to contribute fresh ephemeral randomness (as
+in ephemeral Diffie-Hellman). ML-KEM uses a static long-term $dk$; the sender contributes
+all ephemeral randomness. Compromise of $dk$ therefore retroactively exposes all prior
+encapsulations to $ek$.
+
+**Mitigations for deployments with receiver-compromise threat models:**
+- Rotate receiver keypairs regularly; new sealed keys use the new $ek$
+- Store $dk$ in hardware (HSM/TPM) with extraction prevention
+- Treat sealed keys as time-limited; re-seal to a fresh $ek$ after any suspected compromise
+
+This limitation is acknowledged in §3.3.10.
+
+---
+
+#### 3.3.8 Access Control Policy Integrity
+
+The `access_policy` field is sealed inside the AEAD-encrypted inner payload of the lattice
+key. This section proves that an adversary cannot forge a lattice key with a more permissive
+policy than the sender issued — i.e., the policy cannot be modified without detection.
+
+**Note on policy integrity vs. policy enforcement.** *Policy integrity* (proven here)
+guarantees that the policy field cannot be altered without breaking a cryptographic primitive.
+*Policy enforcement* — e.g., that a commitment node refuses to serve a second materialization
+after a one-shot key is used — is a deployment property requiring the commitment layer to
+track per-key usage state. Enforcement is outside the scope of this theorem.
+
+**Definition (ACAP game).**
+
+```
+Game ACAP:
+  1. Challenger generates keypairs for sender S and receiver R.
+  2. Challenger seals a lattice key to R with sender-chosen policy P.
+     A receives the sealed key.
+  3. A may query an Unseal oracle (simulating R decapsulating the key);
+     oracle returns inner_payload contents.
+  4. A outputs a sealed key K* that, when unsealed by R
+     (Decaps + AEAD decrypt succeeds), yields a payload with policy P' ≠ P.
+  5. A wins if K* unseals successfully and the extracted policy P' ≠ P.
+```
+
+**Theorem 10 (Policy Integrity).** For any PPT adversary $\mathcal{A}$:
+
+$$\mathsf{Adv}^{\text{ACAP}}_\mathcal{A}(\lambda) \leq
+  \mathsf{Adv}^{\text{IND-CCA}}_{\text{ML-KEM}}(\lambda) +
+  \mathsf{Adv}^{\text{AUTH}}_{\text{AEAD}}(\lambda)$$
+
+*Proof.* For $\mathcal{A}$ to win ACAP, it must output $(ct^*, c^*)$ such that
+$\mathsf{Decaps}(dk, ct^*)$ succeeds returning $SS^*$, and
+$\mathsf{AEAD.Decrypt}(SS^*, c^*)$ succeeds returning inner\_payload with $P' \neq P$.
+Two paths:
+
+**Path 1 (recover SS, re-encrypt with modified policy):** $\mathcal{A}$ recovers $SS$
+from an existing $ct$ using only $ek$ (without $dk$), constructs modified inner\_payload
+with $P' \neq P$, and AEAD-encrypts under $SS$. Recovering $SS$ from $ct$ without $dk$
+requires breaking ML-KEM IND-CCA.
+
+Reduction $\mathcal{B}_\text{KEM}$: embeds the ML-KEM challenge key as $R$'s $ek$. Simulates
+the ACAP game. Forwards Unseal oracle queries to the IND-CCA decapsulation oracle (excluding
+the challenge ciphertext). If $\mathcal{A}$ wins via Path 1, $\mathcal{B}_\text{KEM}$ uses
+the recovered $SS$ to win IND-CCA.
+
+**Path 2 (forge AEAD ciphertext without SS):** $\mathcal{A}$ constructs $c^*$ that
+$\mathsf{AEAD.Decrypt}(SS, \cdot)$ accepts as valid, yielding a payload with $P' \neq P$,
+without knowing $SS$. This is an AEAD authentication forgery.
+
+Reduction $\mathcal{B}_\text{AUTH}$: simulates the ACAP game honestly. If $\mathcal{A}$
+outputs $c^*$ that decrypts correctly under $SS$ to a payload different from the original,
+outputs $(c^*, \eta)$ as an AEAD forgery.
+
+Both reductions are PPT. By the union bound:
+
+$$\mathsf{Adv}^{\text{ACAP}}_\mathcal{A}(\lambda) \leq
+  \mathsf{Adv}^{\text{IND-CCA}}_{\text{ML-KEM}}(\lambda) +
+  \mathsf{Adv}^{\text{AUTH}}_{\text{AEAD}}(\lambda) \qquad \square$$
+
+**Consequence.** A receiver cannot modify the access policy to grant itself broader
+materialization rights (e.g., converting a one-shot policy to unrestricted). Similarly,
+an adversary intercepting the sealed key cannot widen the policy. The sender's chosen
+policy is cryptographically bound to the receiver and entity it was issued for.
+
+---
+
+#### 3.3.9 Multi-Receiver Independence
+
+When a sender issues lattice keys to multiple receivers for the same entity, the CEK is
+sealed independently to each receiver's encapsulation key via independent ML-KEM
+encapsulations. This theorem formalizes that compromising one receiver's decapsulation key
+does not expose any other receiver's sealed key.
+
+**Definition (MRIND game).**
+
+```
+Game MRIND:
+  1. Challenger sets up m receivers R_1, ..., R_m with independent ML-KEM
+     keypairs (ek_1, dk_1), ..., (ek_m, dk_m).
+  2. Sender commits entity e with CEK. For each receiver i, challenger seals
+     an independent lattice key:
+       (SS_i, ct_i) ← Encaps(ek_i)
+       sealed_key_i = (ct_i, AEAD_{SS_i}(inner_payload_i))
+     All inner_payload_i carry the same CEK (same entity, same access rights).
+  3. Adversary A receives all m sealed keys and dk_1, ..., dk_{m-1}
+     (the DKs of all receivers except R_m).
+  4. A outputs a candidate CEK for R_m's sealed key.
+  5. A wins if the output equals CEK.
+```
+
+**Theorem 11 (Multi-Receiver Independence).** For any PPT adversary $\mathcal{A}$
+and any $m \geq 2$:
+
+$$\mathsf{Adv}^{\text{MRIND}}_\mathcal{A}(\lambda) \leq
+  \mathsf{Adv}^{\text{IND-CCA}}_{\text{ML-KEM}}(\lambda) +
+  \mathsf{Adv}^{\text{IND-CPA}}_{\text{AEAD}}(\lambda)$$
+
+*Proof.* $\mathcal{A}$ holds $dk_1, \ldots, dk_{m-1}$ and all $m$ sealed keys. Using the
+known DKs, $\mathcal{A}$ runs $\mathsf{Decaps}(dk_i, ct_i)$ to recover $SS_i$ for $i < m$,
+then AEAD-decrypts the first $m-1$ inner payloads — all of which contain the same CEK.
+The question is whether this helps recover $SS_m$ from $ct_m$ or otherwise break
+$R_m$'s sealed key.
+
+Each $SS_i \leftarrow \mathsf{Encaps}(ek_i)$ uses independent fresh randomness. The
+encapsulation randomness for receiver $i$ is statistically independent of that for $j \neq i$.
+Even knowing CEK from the first $m-1$ inner payloads does not help: $R_m$'s inner payload
+is AEAD-encrypted under $SS_m$, which is an independent random value derived from $ek_m$
+and fresh ephemeral randomness.
+
+**Reduction $\mathcal{B}$:** receives ML-KEM IND-CCA challenge $(ek^*, ct^*, K^*)$ and
+decapsulation oracle $\mathsf{Decaps}_{dk^*}(\cdot)$ for $ct \neq ct^*$.
+
+1. Set $ek_m = ek^*$. Generate all other receiver keypairs $(ek_i, dk_i)$ for $i < m$
+   honestly.
+2. Run MRIND. Give $\mathcal{A}$ the DKs $dk_1, \ldots, dk_{m-1}$ and $m$ sealed keys,
+   where $R_m$'s sealed key uses $ct^*$ and encrypts inner\_payload under $K^*$.
+   Forward any decapsulation queries for $ct \neq ct^*$ to $\mathsf{Decaps}_{dk^*}$.
+3. $\mathcal{A}$ may decapsulate $ct_1, \ldots, ct_{m-1}$ directly using $dk_1, \ldots,
+   dk_{m-1}$, recovering $SS_1, \ldots, SS_{m-1}$ and CEK. But $SS_m = K^*$ is
+   either the real shared secret or random.
+4. If $\mathcal{A}$ outputs CEK: since inner\_payload for $R_m$ is
+   $\mathsf{AEAD}_{K^*}(\text{inner\_payload}_m)$, recovering CEK from this ciphertext
+   without knowing $K^*$ requires either breaking IND-CCA (recovering $K^*$ from $ct^*$
+   without $dk^*$) or breaking AEAD IND-CPA. If $K^*$ is random and independent of CEK,
+   the AEAD ciphertext is computationally independent of CEK by AEAD IND-CPA security.
+   $\mathcal{B}$ outputs $1$ if $\mathcal{A}$ wins, else $0$.
+
+$\Pr[\mathcal{B} \text{ wins IND-CCA}] \geq \Pr[\mathcal{A} \text{ wins MRIND}] -
+\mathsf{Adv}^{\text{IND-CPA}}_\text{AEAD}$, giving the stated bound. ∎
+
+**Practical consequence.** In any multi-receiver deployment, each receiver's sealed key is
+independently secure. Compromise of any subset of receivers' DKs does not expose the
+remaining receivers' transfers. Revocation is per-receiver: the sender re-seals to a new
+keypair for any compromised receiver; other receivers' sealed keys remain valid and
+unaffected.
+
+---
+
+#### 3.3.10 What Cannot Be Formally Proven
 
 | Claim | Why It Cannot Be Proven | Status |
 |-------|------------------------|--------|
@@ -996,6 +1466,8 @@ standard cryptographic assumptions. Under NIST Level 3 security (ML-KEM-768 + ML
 | "Sub-latency transfer" | O(1) key size is proven; O(1) total latency is not. MATERIALIZE fetches O(entity) data. | Reframed as "bottleneck relocation" |
 | "Secure without trust" | Requires honest append-only log and ≥ k honest shard replicas. These ARE trust assumptions. | Acknowledged in §5.1 |
 | "Permanent storage" | Requires economic incentives to sustain nodes. Without incentives, rational nodes evict data. | Acknowledged in §5.4.4, §5.5 |
+| "Full forward secrecy" | Theorem 9 proves sender-side forward secrecy only. Compromise of a receiver's DK allows retrospective decapsulation of all historical sealed keys issued to that ek. Static-key KEMs do not provide forward secrecy against the decapsulating party. | Acknowledged in §3.3.7; mitigated by keypair rotation and HSM storage of dk |
+| "Policy enforcement without trusted nodes" | Theorem 10 proves policy integrity (the policy cannot be forged). Policy enforcement (one-shot counting, TTL expiry) requires stateful tracking by the commitment layer. | Acknowledged in §3.3.8; requires deployment-level enforcement |
 
 ---
 
@@ -1003,7 +1475,7 @@ standard cryptographic assumptions. Under NIST Level 3 security (ML-KEM-768 + ML
 
 > **Informal Summary.** This section provides an accessible explanation of LTP's immutability
 > properties for readers who want intuition before the formalism. The authoritative security
-> definitions and game-based proofs are in §3.3 (Theorems 3–8). Formal statements, reduction
+> definitions and game-based proofs are in §3.3 (Theorems 3–11). Formal statements, reduction
 > bounds, and concrete security parameters are in §3.3; this section provides cross-references
 > and prose context only.
 
@@ -1192,7 +1664,7 @@ the trust requirement:
 | BFT replicated log (PBFT/Raft) | $f < n/3$ Byzantine operators | BFT consensus | $> 2/3$ honest operators | Adversarial multi-party environments |
 | Public blockchain | Computational hardness (PoW) or economic security (PoS) | Longest-chain / finality gadget | Honest majority of stake/work | Fully decentralized / permissionless |
 
-#### 5.1.4.1 Minimum Conformance Requirements (CT-Style Merkle Log)
+##### 5.1.4.1 Minimum Conformance Requirements (CT-Style Merkle Log)
 
 An implementation claiming to satisfy the CT-style Merkle log requirement MUST:
 
@@ -1210,7 +1682,7 @@ An implementation MUST NOT:
 - Issue an STH with a lower tree_size than the operator's previous STH.
 - Omit the ML-DSA-65 signature from any published STH.
 
-#### 5.1.4.2 Fork Detection and Consistency Verification
+##### 5.1.4.2 Fork Detection and Consistency Verification
 
 **Fork detection.** A *log fork* occurs when an operator presents different log states to
 different participants (equivocation). LTP detects this via:
@@ -1478,7 +1950,7 @@ outages, network partitions, and regional disasters affect multiple nodes simult
 The worked example above is technically correct under independence but potentially misleading.
 See §5.4.1.1 for a correlated failure model that provides realistic availability estimates.
 
-#### 5.4.1.1 Correlated Failure Model
+##### 5.4.1.1 Correlated Failure Model
 
 To model realistic failures, we partition nodes into $R$ **failure domains** (typically
 geographic regions or administrative domains). Nodes within the same domain experience
@@ -1533,6 +2005,14 @@ $$\forall i : |\{\text{domain}(\text{replica}_j) : j \in \text{replicas}(i)\}| \
 
 That is, replicas of the same shard index MUST be placed in as many distinct failure
 domains as possible. The PoC demonstrates this via region-aware consistent hashing.
+
+**Caveat: cross-domain independence.** The correlated failure model above addresses
+*intra-domain* correlation (all nodes in a failed domain go down together) but still
+assumes *cross-domain* independence: the failure of domain $D_i$ is independent of domain
+$D_j$. This assumption does not model global cloud provider outages, shared DNS failures,
+coordinated adversarial attacks, or common-mode software failures that affect multiple
+domains simultaneously. Deployments facing such correlated cross-domain risks should
+account for them separately.
 
 **Erasure coding guarantee.** The availability model assumes ANY $k$ shards are sufficient
 for reconstruction — not just the first $k$ "data" shards. The reference implementation
@@ -1622,6 +2102,109 @@ Interface: AdmissionControl
 Specifying a token would limit LTP to public deployments. Specifying organizational obligation
 would limit it to enterprises. The interface layer allows any of these.
 
+#### 5.5.1 Storage Cost Decomposition
+
+Each commitment node stores a subset of shards. For an entity of size $D$, with erasure
+parameters $(n, k)$ and replication factor $r$ (independent node copies per shard):
+
+```
+shard_size          = D / k                  (each shard holds 1/k of the original data)
+shards_per_node     ≈ n · r / N_nodes        (evenly distributed via consistent hashing)
+total_network_cost  = D · (n/k) · r          (full expansion; see §6.4)
+```
+
+A node's local storage obligation is therefore proportional to $D/k$, not $D$ — nodes never
+hold enough data to reconstruct the entity without the CEK, and fewer than $k$ nodes cannot
+reconstruct even if colluding (Layer 1 guarantee; see §3.2.1).
+
+The `price()` call in `CommitmentPricing` MUST account for all three factors: entity size
+(determines shard size), replication factor (determines redundancy cost), and TTL (determines
+duration of the obligation).
+
+#### 5.5.2 Incentive Alignment
+
+Three rational-node failure modes must be addressed by any implementation of `NodeIncentive`:
+
+| Failure mode | Description | Interface response |
+|-------------|-------------|-------------------|
+| **Lazy storage** | Node accepts payment but silently evicts shards early | `slash` on failed audit; see §5.5.3 |
+| **Silent serving** | Node stores but refuses to serve retrieval requests | `compensate` includes `bytes_served` — no serving, no reward |
+| **Free-riding** | Node joins to observe traffic without storing anything | `AdmissionControl.apply` requires `storage_proof` and `bond` before admission |
+
+The `compensate` signature deliberately separates storage (`bytes_stored × seconds_stored`) from
+serving (`bytes_served`). An implementation that pays only for storage creates lazy-serving
+nodes; one that pays only for serving creates nodes that accept data but evict immediately.
+Both components are required.
+
+#### 5.5.3 Audit Mechanism
+
+The `slash` interface presupposes an audit subsystem. LTP does not mandate a specific proof
+scheme, but the audit challenge MUST be:
+
+- **Unpredictable** — the node cannot pre-compute responses without storing the actual shard
+- **Lightweight** — auditing should not require retrieving the full shard
+- **Cryptographically binding** — a correct response is infeasible without the ciphertext
+
+A standard approach is a **spot-challenge proof of retrievability (PoR)**:
+
+```
+Audit challenge:
+  1. Coordinator selects random shard_index and random byte offset range [lo, hi]
+  2. Node responds with: BLAKE3(shard_ciphertext[lo:hi] || challenge_nonce)
+  3. Coordinator verifies against stored Merkle leaf for that shard
+
+Failure condition: no response within timeout OR incorrect hash
+Consequence: audit_failure_count incremented → slash() at threshold
+```
+
+The commitment record (§4.2) stores the Merkle root of ciphertext hashes, making the
+coordinator's verification purely local — no trusted third party required.
+
+#### 5.5.4 Multi-Receiver Amortization
+
+A key economic property of LTP: **commit cost is paid once; materialization cost is paid
+per receiver.**
+
+```
+Commit cost    = O(D · ρ)      paid by sender, once
+Lattice cost   = O(1)          per receiver (~1,300 bytes regardless of D)
+Materialize    = O(D · k/n)    per receiver (fetch k-of-n shards, decrypt, decode)
+```
+
+For a single sender broadcasting to $M$ receivers, the per-receiver amortized commit cost is
+$O(D \cdot \rho / M)$, approaching zero as $M$ grows. This is structurally different from
+direct transfer (where each receiver pays full $O(D)$ bandwidth) and from CDN delivery (where
+the origin still ships $O(D)$ to each edge node).
+
+| Transfer model | Sender bandwidth | Per-receiver bandwidth | Scales with M? |
+|---------------|-----------------|----------------------|----------------|
+| Direct (TCP) | O(D · M) | O(D) | No — sender is bottleneck |
+| CDN | O(D · edges) | O(D) | Partial — edge replication cost |
+| **LTP** | **O(D · ρ) once** | **O(D · k/n)** | **Yes — commit amortizes** |
+
+This amortization is the primary economic case for LTP over direct transfer when the same
+entity is materialized by many receivers or repeatedly over time.
+
+#### 5.5.5 TTL and Renewal
+
+Shard TTL is set at commit time via `CommitmentPricing.price(entity_size, replication_factor,
+ttl_seconds)`. At expiry:
+
+1. Nodes are released from their storage obligation
+2. Nodes MAY evict shards after TTL without penalty
+3. The commitment record on the append-only log is **never evicted** — the entity is proven
+   to have existed even after its shards are gone
+
+To extend availability, the sender (or any authorized party) calls
+`CommitmentPricing.renew(entity_id, additional_ttl)` and compensates nodes for the extension.
+Nodes that have already evicted shards before renewal MUST re-fetch and re-store to satisfy
+the renewed obligation — the commitment record provides the Merkle root to verify integrity of
+re-fetched shards without trusting the source.
+
+**Eviction ordering** (RECOMMENDED for implementations): nodes SHOULD evict lowest-renewal-value
+shards first, preserving entities with active TTL extensions. This is analogous to LRU cache
+eviction applied to economic value rather than recency.
+
 ---
 
 ## 6. Breaking the Constraints
@@ -1670,40 +2253,50 @@ computationally lightweight and highly parallelizable.
 Let:
 - $D$ = entity size in bytes
 - $n$ = total shards, $k$ = reconstruction threshold
-- $r$ = replication factor per shard
+- $r$ = replication factor per shard (copies of each shard across independent nodes)
+- $\rho = nr/k$ = combined expansion factor (erasure coding expansion $n/k$ times replication $r$)
 - $N$ = number of receivers
 - $L_{SR}$ = latency between sender and receiver
 - $L_{RN}$ = latency between receiver and nearest commitment node
+- $L_{\log}$ = latency for commitment record lookup from the append-only log (step 2 of MATERIALIZE)
 
 **Bandwidth costs:**
+
+Reed-Solomon $(n, k)$ encoding produces $n$ shards, each of size $\lceil D/k \rceil$ bytes.
+Each shard is replicated $r$ times across the commitment network. The total sender upload
+during the commit phase is therefore $n \cdot (D/k) \cdot r = D \cdot nr/k = D\rho$, not $D \cdot r$.
+The factor of $n/k$ represents the erasure coding expansion that occurs *before* replication.
 
 | Metric | Direct Transfer | LTP |
 |--------|----------------|-----|
 | Sender upload (per transfer) | $D$ | — (already committed) |
-| Sender upload (commit, once) | — | $D \cdot r$ |
+| Sender upload (commit, once) | — | $D \cdot nr/k = D\rho$ |
 | Sender→receiver direct | $D$ | $O(1)$ (~1,300 bytes) |
 | Receiver download | $D$ | $D$ (k shards × $D/k$) |
-| **Total system, 1 receiver** | $D$ | $D \cdot r + D \approx D(r+1)$ |
-| **Total system, N receivers** | $D \cdot N$ | $D \cdot r + D \cdot N$ |
+| **Total system, 1 receiver** | $D$ | $D\rho + D = D(\rho+1)$ |
+| **Total system, N receivers** | $D \cdot N$ | $D\rho + D \cdot N$ |
 | **Amortized per receiver (N large)** | $D$ | $\approx D$ |
 
 **Key formula — total system bandwidth:**
 
-$$B_{LTP}(N) = D \cdot r + D \cdot N$$
+$$B_{LTP}(N) = D\rho + D \cdot N = D \cdot \frac{nr}{k} + D \cdot N$$
 $$B_{direct}(N) = D \cdot N$$
 
-For $N = 1$: $B_{LTP} = D(r+1) > D = B_{direct}$. **LTP is strictly worse for single-transfer bandwidth.**
+For $N = 1$: $B_{LTP} = D(\rho+1) > D = B_{direct}$. **LTP is strictly worse for single-transfer bandwidth.**
 
-For $N > r$: $B_{LTP} \approx D \cdot N \approx B_{direct}$. **LTP amortizes to parity.**
+For $N > \rho$: $B_{LTP} \approx D \cdot N \approx B_{direct}$. **LTP amortizes to parity.**
 
-For large $N$: The commit cost $D \cdot r$ becomes negligible. Each additional receiver costs only
+At the default parameters ($n = 64$, $k = 32$, $r = 3$): $\rho = 64 \cdot 3 / 32 = 6$.
+Break-even occurs at $N > 6$ receivers (not $N > 3$).
+
+For large $N$: The commit cost $D\rho$ becomes negligible. Each additional receiver costs only
 $D$ (local shard fetches) + ~1,300 bytes (sealed key). Sender bandwidth is constant after commit.
 
 **Latency costs:**
 
 $$T_{direct} = L_{SR} + \frac{D}{\text{bandwidth}_{SR}}$$
 
-$$T_{LTP} = \underbrace{\frac{1300}{\text{bandwidth}_{SR}}}_{\text{key (negligible)}} + \underbrace{\frac{D/k}{\alpha \cdot \text{bandwidth}_{RN}}}_{\text{k parallel shard fetches}}$$
+$$T_{LTP} = \underbrace{L_{RN} + \frac{1300}{\text{bandwidth}_{SR}} + L_{\log}}_{\text{key + record lookup (negligible)}} + \underbrace{\frac{D/k}{\alpha \cdot \text{bandwidth}_{RN}}}_{\text{k parallel shard fetches}}$$
 
 where $\alpha \in (0, 1]$ is a **parallelism efficiency factor** representing the fraction of
 theoretical parallel bandwidth actually achieved. The ideal case $\alpha = 1$ (full parallelism)
@@ -1726,7 +2319,7 @@ In practice $\alpha < 1$ due to:
 |----------|----------|---------------------------|
 | Dedicated bandwidth, no contention | $\approx 1.0$ | Ideal |
 | Shared nodes, moderate load | $\approx 0.5$–$0.8$ | $1.25$–$2\times$ slower |
-| Receiver bandwidth-limited | $\approx D / (k \cdot \text{bandwidth}_{receiver})$ | Bottlenecked by receiver |
+| Receiver bandwidth-limited | $\approx \text{bandwidth}_{receiver} / (k \cdot \text{bandwidth}_{RN})$ | Bottlenecked by receiver |
 | High-contention shared nodes | $\approx 0.2$–$0.4$ | $2.5$–$5\times$ slower |
 
 The latency advantage claimed by LTP holds when $\alpha \cdot \text{bandwidth}_{RN} \gg \text{bandwidth}_{SR}$.
@@ -1747,25 +2340,153 @@ contention), $T_{LTP} \approx T_{direct}$ but with the sender free to go offline
 4. Availability: shards survive sender going offline
 
 **Where LTP loses honestly:**
-1. Single-transfer bandwidth: $r+1$ times worse than direct
-2. Storage: the commitment network stores $D \cdot r$ bytes persistently
+1. Single-transfer bandwidth: $\rho + 1 = nr/k + 1$ times worse than direct (e.g., $7\times$ at $n=64, k=32, r=3$)
+2. Storage: the commitment network stores $D \cdot nr/k$ bytes persistently
 3. Complexity: three-phase protocol vs. one-phase direct send
-4. **Deduplication:** no coalescing across commits — every commit pays the full $D \cdot r$
+4. **Deduplication:** no coalescing across commits — every commit pays the full $D \cdot nr/k$
    storage cost regardless of overlap with prior versions. Storage cost implications for
    high-churn workloads:
 
    | Workload | Storage cost (no dedup) | Mitigation |
    |----------|------------------------|------------|
-   | **Version control** (M commits, ~D bytes each) | $M \cdot D \cdot r$ — full snapshot per commit | Delta-encode *before* committing; commit the delta as the entity, not the full snapshot |
-   | **Incremental backup** (M daily snapshots of D bytes) | $M \cdot D \cdot r$ — even if only fraction $\delta$ of content changes per run | Same: commit the changed blocks as distinct entities; reconstruct by layering at the application layer |
-   | **Collaborative editing** (P editors commit near-identical versions) | $P \cdot D \cdot r$ per round | Merge at the application layer before committing; commit the canonical merged entity only |
-   | **Fan-out** (N receivers, 1 commit) | $D \cdot r$ (once) | Favorable case — this is LTP's primary use case |
+   | **Version control** (M commits, ~D bytes each) | $M \cdot D \cdot nr/k$ — full snapshot per commit | Delta-encode *before* committing; commit the delta as the entity, not the full snapshot |
+   | **Incremental backup** (M daily snapshots of D bytes) | $M \cdot D \cdot nr/k$ — even if only fraction $\delta$ of content changes per run | Same: commit the changed blocks as distinct entities; reconstruct by layering at the application layer |
+   | **Collaborative editing** (P editors commit near-identical versions) | $P \cdot D \cdot nr/k$ per round | Merge at the application layer before committing; commit the canonical merged entity only |
+   | **Fan-out** (N receivers, 1 commit) | $D \cdot nr/k$ (once) | Favorable case — this is LTP's primary use case |
 
    ContentHash (§1.2) provides storage-layer deduplication for *byte-identical* commits at the
    cost of revealing content equality to log observers. For version control and backup workloads
    the practical recommendation is to apply delta encoding or content deduplication *before*
    the COMMIT phase — each LTP entity should represent a distinct logical unit, not an
    intermediate edit state.
+
+### 6.5 Empirical Benchmarks
+
+All measurements are produced by `benchmarks/ltp-bench/` using real FIPS 203/204 implementations — no simulations or stand-ins. The full results are archived in `benchmarks/ltp-bench/benchmark_results.md`.
+
+**Test environment:**
+
+| Field | Value |
+|:------|:------|
+| OS | Windows 10 Pro 10.0.19045 |
+| CPU | Intel Core i7-8700 (x86\_64), 8 logical cores |
+| Rustc | 1.94.1, release profile (opt-level=3, LTO, codegen-units=1) |
+| blake3 | v1.x |
+| chacha20poly1305 | v0.10 |
+| reed-solomon-erasure | v6 (GF(256)) |
+| ml-kem | v0.3.0-rc.1 (FIPS 203 ML-KEM-768) |
+| fips204 | v0.4 (FIPS 204 ML-DSA-65) |
+| Erasure parameters | RS(n=8, k=4) |
+| Commitment network | In-process, no network I/O |
+
+**Methodology.** All reported statistics are **median (p50) / p95 / sample stddev**. Five warmup iterations are discarded before measurement begins. Fast operations use 200 iterations; medium 50; slow 10. All data-dependent benchmarks use fresh random input per iteration.
+
+#### 6.5.1 Primitive Component Benchmarks
+
+**BLAKE3-256 hash throughput:**
+
+| Input | Median | p95 | Stddev | Throughput |
+|:-----:|:------:|:---:|:------:|:----------:|
+| 1 KB | 0.001 ms | 0.001 ms | 0.000 ms | 1,220.7 MB/s |
+| 64 KB | 0.013 ms | 0.013 ms | 0.000 ms | 4,845.0 MB/s |
+| 1 MB | 0.212 ms | 0.269 ms | 0.017 ms | 4,725.9 MB/s |
+| 10 MB | 2.202 ms | 2.663 ms | 0.211 ms | 4,541.4 MB/s |
+
+**ChaCha20-Poly1305 AEAD encrypt / decrypt:**
+
+| Input | Op | Median | Stddev | Throughput |
+|:-----:|:--:|:------:|:------:|:----------:|
+| 1 KB | enc | 0.002 ms | 0.000 ms | 574.4 MB/s |
+| 1 KB | dec | 0.002 ms | 0.000 ms | 542.5 MB/s |
+| 64 KB | enc | 0.035 ms | 0.002 ms | 1,785.7 MB/s |
+| 64 KB | dec | 0.035 ms | 0.002 ms | 1,780.6 MB/s |
+| 1 MB | enc | 0.711 ms | 0.011 ms | 1,405.9 MB/s |
+| 1 MB | dec | 0.683 ms | 0.039 ms | 1,463.3 MB/s |
+
+**Reed-Solomon erasure coding RS(n=8, k=4) over GF(256):**
+
+| Entity size | Shards | Op | Median | Stddev | Throughput |
+|:-----------:|:------:|:--:|:------:|:------:|:----------:|
+| 1 KB | 8 × 256 B | enc | 0.002 ms | 0.000 ms | 406.9 MB/s |
+| 1 KB | 8 × 256 B | dec | 0.002 ms | 0.000 ms | 488.3 MB/s |
+| 64 KB | 8 × 16,384 B | enc | 0.117 ms | 0.001 ms | 534.0 MB/s |
+| 64 KB | 8 × 16,384 B | dec | 0.114 ms | 0.001 ms | 548.5 MB/s |
+| 1 MB | 8 × 262,144 B | enc | 1.625 ms | 0.012 ms | 615.2 MB/s |
+| 1 MB | 8 × 262,144 B | dec | 1.790 ms | 0.071 ms | 558.7 MB/s |
+
+**ML-KEM-768 (FIPS 203):**
+
+| Operation | Median | p95 | Stddev |
+|:----------|:------:|:---:|:------:|
+| KeyGen | 0.044 ms | 0.046 ms | 0.0007 ms |
+| Encapsulate | 0.042 ms | 0.042 ms | 0.0010 ms |
+| Decapsulate | 0.054 ms | 0.057 ms | 0.0016 ms |
+
+**ML-DSA-65 (FIPS 204):**
+
+| Operation | Median | p95 | Stddev |
+|:----------|:------:|:---:|:------:|
+| KeyGen | 0.194 ms | 0.200 ms | 0.0091 ms |
+| Sign | 0.387 ms | 1.211 ms | 0.3155 ms |
+| Verify | 0.131 ms | 0.133 ms | 0.0019 ms |
+
+The wide p95 on ML-DSA-65 Sign (1.211 ms vs 0.387 ms median) reflects the rejection-sampling step in Dilithium: most iterations sign in one pass, but occasional restarts inflate the tail. This is a known property of the standard.
+
+#### 6.5.2 Cryptographic Key and Signature Sizes
+
+Canonical FIPS 203 / FIPS 204 sizes, fixed by the standard and verified by the benchmark suite:
+
+| Artifact | Size |
+|:---------|:----:|
+| ML-KEM-768 encapsulation key (ek) | 1,184 bytes |
+| ML-KEM-768 decapsulation key (dk) | 2,400 bytes |
+| ML-KEM-768 ciphertext (ct) | 1,088 bytes |
+| ML-KEM-768 shared secret | 32 bytes |
+| ML-DSA-65 verification key (vk) | 1,952 bytes |
+| ML-DSA-65 signing key (sk) | 4,032 bytes |
+| ML-DSA-65 signature | 3,309 bytes |
+
+#### 6.5.3 Lattice Key Sizes and Seal / Unseal Performance
+
+The sealed lattice key is composed of the ML-KEM-768 ciphertext, a ChaCha20-Poly1305 nonce, the AEAD-encrypted inner payload, and a 16-byte authentication tag. Inner payload size varies with the `access_policy` field:
+
+| Inner payload | KEM ct | Nonce | Tag | **Sealed key total** |
+|:-------------:|:------:|:-----:|:---:|:--------------------:|
+| 171 B (benchmark representative) | 1,088 B | 12 B | 16 B | **1,287 bytes** |
+| ~293 B (unrestricted policy) | 1,088 B | 12 B | 16 B | **~1,409 bytes** |
+| ~330 B (time-bounded + one-time) | 1,088 B | 12 B | 16 B | **~1,446 bytes** |
+
+The O(1) constant-size property holds in all cases: the sealed key size is independent of entity size.
+
+**Seal and Unseal latencies** (ML-KEM-768 encaps/decaps + ChaCha20-Poly1305, 200 iterations):
+
+| Operation | Median | p95 | Stddev |
+|:----------|:------:|:---:|:------:|
+| Seal (ML-KEM encaps + AEAD encrypt) | 0.044 ms | 0.044 ms | 0.0003 ms |
+| Unseal (ML-KEM decaps + AEAD decrypt) | 0.056 ms | 0.057 ms | 0.0004 ms |
+
+#### 6.5.4 End-to-End Phase Timings
+
+In-process execution, n=8 k=4, fresh random entity content per iteration.
+
+| Entity size | COMMIT | LATTICE | MATERIALIZE | Sealed key |
+|:-----------:|:------:|:-------:|:-----------:|:----------:|
+| 1 KB | 0.3 ms | **0.1 ms** | 0.1 ms | 1,299 B |
+| 10 KB | 0.3 ms | **0.1 ms** | 0.1 ms | 1,299 B |
+| 100 KB | 1.6 ms | **0.1 ms** | 0.3 ms | 1,299 B |
+| 1 MB | 6.1 ms | **0.1 ms** | 2.4 ms | 1,299 B |
+
+Phase definitions:
+- **COMMIT** = BLAKE3 hash + RS encode + AEAD encrypt ×8 shards + ML-DSA-65 sign
+- **LATTICE** = ML-KEM-768 encaps + AEAD encrypt(inner payload) — O(1) in entity size
+- **MATERIALIZE** = ML-KEM-768 decaps + AEAD decrypt ×k shards + BLAKE3 verify
+
+**Key observations:**
+
+1. **LATTICE is O(1) and constant at 0.1 ms** across all entity sizes, empirically confirming the theoretical O(1) sender→receiver path.
+2. **COMMIT and MATERIALIZE scale linearly with entity size,** dominated by RS encoding/decoding — consistent with O(entity) RS complexity.
+3. **The phase ratio holds.** LATTICE/(COMMIT+MATERIALIZE) → 0 as entity size grows. At 1 MB, the sender→receiver path is 0.1 ms out of 8.6 ms total — 1.2% of protocol work.
+4. **End-to-end correctness verified.** `H(entity) == entity_id` passes on every iteration across all cryptographic layers.
 
 ---
 
@@ -1790,7 +2511,7 @@ contention), $T_{LTP} \approx T_{direct}$ but with the sender free to go offline
 | Deterministic shard placement | No | DHT | DHT peers | Server-assigned | Server-assigned | **Consistent hash** |
 | Append-only audit log | No | No | No | No | No | **Yes** |
 | **Protocol complexity** | Low | Medium | Low | High | High | **Very High** |
-| **Production deployment maturity** | Ubiquitous | Production | Ubiquitous | Limited | Production | **Research prototype** |
+| **Production deployment maturity** | Ubiquitous | Production | Ubiquitous | Limited | Production | **Specification + production-benchmarked primitives; no deployed network** |
 | **Single-transfer overhead** | Minimal | Low | Low | Moderate | Moderate | **High (commit + lattice + materialize round-trips)** |
 
 † ZK privacy mode uses Groth16 over BLS12-381, which is **not post-quantum safe** (broken by
@@ -2068,11 +2789,34 @@ the grounded scenarios in §§9.1–9.4.*
 1. ~~**Commitment network economics**: How are commitment nodes incentivized to store and serve shards?~~
    **Addressed in §5.5.** LTP defines economic interfaces (compensate, slash, pricing) without
    mandating a specific mechanism. Deployment-dependent: organizational SLA, mutual obligation,
-   or token/staking (see §5.5 table).
+   or token/staking. Storage cost decomposition, incentive alignment failure modes, audit
+   mechanism, multi-receiver amortization, and TTL renewal are fully specified in §§5.5.1–5.5.5.
 
-2. **Shard eviction**: When can shards be garbage collected? (Never? After TTL? After all authorized
-   receivers materialize?) **Partially addressed in §5.4.4** — TTL-based eviction with renewal.
-   Open: optimal TTL default, interaction between TTL expiry and in-flight lattice keys.
+2. ~~**Shard eviction**: When can shards be garbage collected? (Never? After TTL? After all authorized
+   receivers materialize?)~~
+   **Addressed in §§5.4.4 and 5.5.5.** TTL-based eviction with mandatory renewal is the
+   specified model. The two remaining sub-questions are resolved as follows:
+
+   **Optimal TTL default.** TTL is deployment-dependent and cannot be mandated by the protocol.
+   Guidance: the minimum TTL SHOULD be long enough to cover the expected receiver population's
+   materialize window plus a grace period. Recommended minimums by deployment class:
+
+   | Deployment class | Recommended minimum TTL |
+   |-----------------|------------------------|
+   | Consumer / ad-hoc | 30 days |
+   | Enterprise / internal | Duration of retention policy (often 7 years) |
+   | Public broadcast | Duration of the broadcast window + 90-day grace |
+   | Ephemeral (one-time) | 24 hours (matches access_policy one-shot constraint) |
+
+   **Interaction between TTL expiry and in-flight lattice keys.** A sealed lattice key may
+   outlive the shards it references if the sender sets a long access window but a short TTL.
+   Resolution: the `access_policy` field in the lattice key SHOULD include a `materialize_before`
+   timestamp that aligns with (or precedes) the shard TTL. Receivers that attempt to materialize
+   after `materialize_before` MUST receive an explicit error indicating TTL expiry, not a silent
+   reconstruction failure. Senders MUST NOT set `materialize_before` beyond the committed shard
+   TTL. If a receiver receives a valid lattice key but shards have been evicted, the correct
+   recovery is: contact the sender (if available) to re-commit the entity and issue a new lattice
+   key, or accept that the transfer window has closed.
 
 3. ~~**Commitment log consensus**: What consensus mechanism secures the append-only log?~~
    **Addressed in §5.1.2.** LTP does not require full BFT consensus. The commitment network is
@@ -2080,25 +2824,193 @@ the grounded scenarios in §§9.1–9.4.*
    Transparency–style Merkle log with trusted operators is sufficient.
 
 4. **Bandwidth for initial shard distribution**: The commit phase still requires distributing n
-   shards. Can this be amortized or pipelined?
+   shards across the commitment network. Can this be amortized or pipelined?
 
-5. **Real-time streaming**: Can LTP support continuous entity streams (video, telemetry), or is it
-   inherently batch-oriented?
+   *Partial analysis:* Two mitigations exist within the current protocol. First, the commit phase
+   is asynchronous — the sender distributes shards to commitment nodes independently of any
+   receiver, and the lattice key can be issued as soon as the commitment record is signed (not
+   after all shards land). Second, shard distribution is parallelizable across nodes; the
+   bottleneck is outbound bandwidth from the sender, not sequential round trips.
+   Full pipelining (streaming shards into a rolling commitment record) requires protocol
+   extensions and remains open.
+
+5. ~~**Real-time streaming**: Can LTP support continuous entity streams (video, telemetry), or is it
+   inherently batch-oriented?~~
+   **Design direction established.** LTP v0.1 is batch-oriented by construction: an EntityID
+   commits to a complete, immutable content hash. Streaming requires knowing the full content
+   before the EntityID can be computed. However, the protocol is extensible to streaming via a
+   **chunked stream model**:
+
+   **Why native streaming is structurally incompatible with v0.1.** The EntityID is defined as
+   `H(content || shape || timestamp || sender_pk)`. For a live stream, `content` is unknown at
+   commit time. Committing a partial hash and extending it later would break immutability — any
+   subsequent chunk would produce a different EntityID, invalidating all in-flight lattice keys.
+
+   **Chunked stream model (v0.2 direction).** Decompose a stream into fixed-size segments
+   (e.g., 64 KB–1 MB each), commit each segment as an independent LTP entity, and issue a
+   **stream manifest** — a separately committed entity whose content is the ordered list of
+   segment EntityIDs. Receivers materialize the manifest, then materialize segments in order or
+   in parallel. The manifest EntityID is the stable handle for the stream:
+
+   ```
+   StreamManifest {
+     stream_id:       H(stream_key || timestamp || sender_pk)
+     segment_ids:     [EntityID_0, EntityID_1, ..., EntityID_n]
+     segment_ttl:     seconds
+     is_final:        bool   -- false while stream is live
+   }
+   ```
+
+   Live streams use a **rolling manifest** committed at regular intervals with `is_final = false`.
+   Receivers poll the manifest for new segment EntityIDs and materialize ahead. Once the stream
+   ends, the manifest is re-committed with `is_final = true` and an updated segment list.
+
+   **Overhead analysis.** Per-segment commit cost at 64 KB (from §6.5 benchmarks):
+   BLAKE3 hash (~13 µs) + RS encode (~0.12 ms) + AEAD encrypt × 8 (~0.28 ms) + ML-DSA sign
+   (~0.39 ms) ≈ 0.8 ms per segment. At 64 KB segments and 1 ms commit latency, maximum
+   sustainable commit throughput is ~64 MB/s — sufficient for all but the highest-bitrate
+   video streams. For 4K video at 25 Mbps: one 64 KB segment every ~20 ms; commit latency
+   (0.8 ms) is well within the segment window.
+
+   **v0.1 workaround.** For deployments that cannot wait for v0.2: buffer the stream into
+   segments ≥ 64 KB, commit each independently, and distribute segment EntityIDs to receivers
+   out-of-band. This is operationally equivalent to the chunked stream model without protocol
+   support for the rolling manifest.
 
 6. **Audit protocol formalization**: The storage proof challenge-response (§5.2.2) is lightweight
    but weaker than Filecoin's PoSt. A node that re-fetches data just before an audit passes
    dishonestly. Can time-bounded challenges be tightened without requiring SNARKs?
 
-7. **Cross-deployment federation**: How do independently bootstrapped LTP networks discover and
-   trust each other's commitment nodes?
+   *Partial analysis:* The burst-challenge mechanism in §5.2.2 multiplies the relay latency of a
+   dishonest node by the burst factor, making outsourcing statistically detectable. Full PoSt
+   (Proof of Spacetime) requires a VDF (Verifiable Delay Function) or periodic SNARK-based
+   proofs, which add significant complexity. A practical middle ground — continuous background
+   audits with randomized timing and exponentially increasing burst sizes at the first failed
+   challenge — would catch most re-fetch attacks without SNARKs. Formal specification deferred
+   to a future version.
 
-8. **ZK Transfer Mode extensions**: §3.2 specifies a Groth16-based hiding commitment for
+7. ~~**Cross-deployment federation**: How do independently bootstrapped LTP networks discover and
+   trust each other's commitment nodes?~~
+   **Design direction established.** Federation between independent LTP deployments (networks
+   with different commitment log operators) is resolved via a **bilateral trust anchor** model
+   analogous to X.509 cross-certification:
+
+   **Problem.** A receiver in Network A wants to materialize an entity whose shards reside in
+   Network B. Network A's commitment log does not know Network B's node keys, and Network A's
+   receiver has no basis to verify Network B's inclusion proofs.
+
+   **Resolution: Federation Records.** A network operator publishes a signed **FederationRecord**
+   in their commitment log:
+
+   ```
+   FederationRecord {
+     peer_network_id:    string            -- stable identifier for the peer network
+     peer_log_operator_vk: bytes           -- ML-DSA-65 verification key of peer's log operator
+     peer_log_endpoint:  URI               -- where to fetch STHs and inclusion proofs
+     trust_scope:        ["materialize"]   -- what this federation authorizes
+     valid_from:         timestamp
+     valid_until:        timestamp
+     signature:          bytes             -- signed by this network's log operator
+   }
+   ```
+
+   A receiver in Network A that encounters a shard_map commitment from Network B:
+   1. Resolves `peer_network_id` → `FederationRecord` in Network A's log
+   2. Verifies the `FederationRecord` signature against Network A's operator key (already trusted)
+   3. Uses `peer_log_operator_vk` to verify Network B's STH
+   4. Verifies the shard's Merkle inclusion proof against Network B's verified STH root
+   5. Proceeds with shard fetch from Network B's nodes
+
+   **Discovery.** Networks announce federation availability via their commitment log. A gossip
+   overlay — analogous to BGP route advertisement — propagates `FederationRecord`s between
+   networks that share at least one common peer. Equivocation detection (§5.1.4.2) applies
+   per-peer: if a peer network's operator publishes inconsistent STHs, the federation is
+   automatically suspended and evidence is recorded in the local commitment log.
+
+   **Trust scope.** Federation records are scoped — a network may allow cross-network
+   materialization (`"materialize"`) without allowing cross-network commit (`"commit"`).
+   Enterprise deployments typically federate for read-only materialization while keeping
+   commit authority local.
+
+   Full protocol specification (record format, gossip wire format, scope semantics) deferred
+   to a future version; the model is sufficiently defined to begin implementation.
+
+8. ~~**ZK Transfer Mode extensions**: §3.2 specifies a Groth16-based hiding commitment for
    entity_id privacy, but defers two significant capabilities: (a) content-property proofs —
    circuit composition for application-layer predicates (JSON schema, range proofs, etc.); and
    (b) post-quantum ZK — replacing the BLS12-381 pairing with a STARK or lattice-based proof
    system that resists Shor's algorithm. What is the appropriate circuit composition model for
    (a), and which post-quantum proof system best balances proof size, generation time, and
-   absence of trusted setup for (b)?
+   absence of trusted setup for (b)?~~
+   **Design direction established.**
+
+   **(a) Content-property proofs.** The existing hiding commitment circuit takes
+   `(entity_id, r)` as private inputs and produces `blind_id = Poseidon(entity_id || r)` as the
+   public output. Content-property proofs extend this by adding application-layer predicates as
+   additional R1CS constraints in the same circuit:
+
+   ```
+   Circuit: HidingCommitmentWithPredicate
+     Private inputs:  entity_id, r, content_witness
+     Public inputs:   blind_id, predicate_id
+     Constraints:
+       (1) blind_id = Poseidon(entity_id || r)           -- existing hiding commitment
+       (2) entity_id = H(content_witness || shape || ts) -- content binding
+       (3) predicate(content_witness) = true             -- application predicate
+   ```
+
+   The `predicate` circuit encodes the application claim — for example:
+   - **Schema validation**: `content_witness` decodes as valid JSON matching a known schema hash
+   - **Range proof**: a numeric field in `content_witness` falls within `[lo, hi]`
+   - **Membership**: `content_witness` is in a committed set (Merkle membership)
+
+   Composition constraint: each predicate adds its R1CS constraints to the base circuit. Proof
+   generation cost scales with total constraint count. At 1M constraints, Groth16 proof
+   generation takes ~2–5 seconds on commodity hardware; complex JSON schema validation with
+   field extraction may require 500K–2M constraints depending on schema complexity.
+
+   **(b) Post-quantum ZK upgrade path.** Groth16 over BLS12-381 is broken by Shor's algorithm
+   (the pairing relies on elliptic curve discrete log hardness). The replacement must be
+   quantum-resistant. The viable options, evaluated against LTP's constraints:
+
+   | System | Trusted setup | Proof size | PQ-safe? | Maturity |
+   |--------|--------------|-----------|---------|---------|
+   | Groth16 / BLS12-381 | Yes (per-circuit) | ~200 bytes | **No** | Production |
+   | PLONK / KZG | Yes (universal) | ~400–800 bytes | **No** | Production |
+   | STARKs (FRI) | **None** | 40–400 KB | **Yes** | Production (StarkWare, SP1) |
+   | Lattice SNARKs (Banquet, etc.) | None | 10–100 KB | **Yes** | Research |
+   | Hash-based (Ligero, Aurora) | None | 100 KB–1 MB | **Yes** | Research |
+
+   **Recommended upgrade path: STARKs.** STARKs (Scalable Transparent ARguments of Knowledge)
+   are the only production-ready post-quantum ZK system. They use hash functions (SHA-3 or
+   Poseidon over prime fields) for polynomial commitments via FRI, have no trusted setup, and
+   resist Shor's algorithm because they make no elliptic-curve assumptions.
+
+   The LTP ZK Transfer Mode upgrade proceeds in two steps:
+
+   **Step 1 — Poseidon alignment (preparatory, no proof system change).** Replace the
+   `blind_id` hash from `Poseidon(entity_id || r)` over BLS12-381 scalar field to
+   `Poseidon(entity_id || r)` over a STARK-friendly prime field (e.g., Goldilocks p = 2⁶⁴ − 2³²
+   + 1, used by Plonky2/SP1). This preserves the hiding commitment semantics while making the
+   circuit portable to a STARK backend. The lattice key format is unchanged; only the circuit
+   and `blind_id` field interpretation change.
+
+   **Step 2 — Proof system swap.** Replace the Groth16 proof attached to the lattice key with a
+   STARK proof generated by a zkVM (SP1, RISC Zero) or a custom STARK circuit. The verifier at
+   the commitment log replaces the Groth16 verifier with a STARK verifier (a hash-function-only
+   computation, itself post-quantum). Proof sizes increase from ~200 bytes to ~40–400 KB
+   depending on circuit complexity; this is the honest cost of quantum resistance.
+
+   Content-property predicates (sub-question a) translate directly: the same R1CS constraint
+   composition model applies inside a STARK circuit, using Poseidon as the hash primitive. No
+   separate design is required; the STARK circuit is the composition vehicle for both the hiding
+   commitment and the application predicate.
+
+   **Transition compatibility.** The `lattice_key.zk_mode` field (introduced in the upgrade)
+   signals which proof system is in use (`"groth16"` | `"stark"`). Receivers and commitment
+   logs that support both can verify either. Networks that do not yet support STARK verification
+   continue using standard mode (no ZK) until upgraded. This provides a clean migration path
+   without a flag-day cutover.
 
 ---
 
@@ -2139,8 +3051,10 @@ $$T_{\text{direct}} = 20\text{ min} + \frac{1\text{ GB}}{1\text{ Mbps}} \approx 
 Each receiver independently pulls the full payload from Earth. Total Earth upload: $N \times 1\text{ GB}$.
 
 **LTP (with Mars-local commitment nodes):**
-- *Commit phase (once, asynchronous):* Sender distributes shards to Mars nodes. At 1 Mbps
-  and $r = 3$: $3\text{ GB} / 1\text{ Mbps} \approx 6.7\text{ hours}$ of Earth upload,
+- *Commit phase (once, asynchronous):* Sender distributes shards to Mars nodes. With
+  $n = 64$, $k = 32$, $r = 3$: total upload $= D \cdot nr/k = 1\text{ GB} \times 6 = 6\text{ GB}$.
+  At 1 Mbps: $6\text{ GB} / 1\text{ Mbps} \approx 13.4\text{ hours}$ of Earth upload,
+  paid once regardless of $N$.
   paid once regardless of $N$.
 - *Lattice phase (per receiver):* ~1,300-byte sealed key transmitted in $< 1\text{ s}$ +
   20-minute light delay.
@@ -2159,10 +3073,10 @@ $$T_{\text{LTP per receiver}} \approx 20\text{ min (light delay)} + 8\text{ sec 
    direct transfer). LTP relocates the bandwidth-intensive step from a high-latency
    intercontinental link to a low-latency local one.
 
-**Break-even on bandwidth:** LTP uses $D(r + N)$ total system bytes versus direct's $DN$.
-LTP's extra commit cost is $D \times r$. At $r = 3$: break-even is $N > r = 3$ receivers —
-beyond 3 Mars-side receivers, LTP's total Earth upload ($3\text{ GB}$ once) is less than
-direct's ($N \times 1\text{ GB}$). At $N = 10$: LTP saves $7\text{ GB}$ of Earth upload.
+**Break-even on bandwidth:** LTP uses $D(\rho + N) = D(nr/k + N)$ total system bytes versus direct's $DN$.
+LTP's extra commit cost is $D \cdot nr/k$. At $n = 64$, $k = 32$, $r = 3$ ($\rho = 6$): break-even is
+$N > \rho = 6$ receivers — beyond 6 Mars-side receivers, LTP's total Earth upload ($6\text{ GB}$ once)
+is less than direct's ($N \times 1\text{ GB}$). At $N = 10$: LTP saves $4\text{ GB}$ of Earth upload.
 
 **What this does NOT claim.** LTP does not solve the physics of light delay — initial shard
 replication to Mars still traverses the 20-minute link. The advantage requires pre-populated

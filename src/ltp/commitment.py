@@ -22,6 +22,7 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Optional
 
 from .primitives import H, H_bytes, MLDSA
+from ..merkle_log import MerkleTree, InclusionProof
 
 if TYPE_CHECKING:
     from ..merkle_log import MerkleLog
@@ -687,39 +688,10 @@ class CommitmentNetwork:
     def __init__(self) -> None:
         self.nodes: list[CommitmentNode] = []
         self.log = CommitmentLog()
-        # Cache: (entity_id, shard_index, replicas) → [CommitmentNode]
-        self._placement_cache: dict[tuple[str, int, int], list[CommitmentNode]] = {}
-        self._node_count_at_cache: int = 0
-        # Reverse index: node_id → set of (entity_id, shard_index)
-        self._node_shard_index: dict[str, set[tuple[str, int]]] = {}
-        # Optional enforcement pipeline (set via set_enforcement_pipeline)
-        self._enforcement_pipeline = None
-        # Compliance: geo-fence policy and audit logger (optional)
-        self._geo_fence_policy = None   # GeoFencePolicy | None
-        self._audit_logger = None       # ComplianceAuditLogger | None
-        # Security hardening: eviction registry, audit epochs, endowment
-        self._eviction_registry: dict[str, dict] = {}  # node_id → eviction info
-        self._audit_epoch: int = 0  # Monotonic audit epoch counter
-        self._audit_seed: bytes = os.urandom(32)  # VDF seed for audit randomization
-        self.endowment = StorageEndowment()  # Slash-and-burn fund
-
-    def _invalidate_placement_cache(self) -> None:
-        """Clear placement cache when node list changes."""
-        self._placement_cache.clear()
-        self._node_count_at_cache = len(self.nodes)
-
-    def set_enforcement_pipeline(self, pipeline) -> None:
-        """Attach an EnforcementPipeline for integrated enforcement."""
-        self._enforcement_pipeline = pipeline
-
-    def set_geo_fence_policy(self, policy) -> None:
-        """Attach a GeoFencePolicy for jurisdiction-constrained shard placement."""
-        self._geo_fence_policy = policy
-        self._invalidate_placement_cache()
-
-    def set_audit_logger(self, logger) -> None:
-        """Attach a ComplianceAuditLogger for immutable audit trail."""
-        self._audit_logger = logger
+        # Per-entity shard hashes stored at commit time.
+        # Each entry: entity_id → [H_bytes(enc_shard_i || entity_id || i), ...]
+        # Used to build inclusion proofs and verify Merkle commitment integrity.
+        self._shard_hashes: dict[str, list[bytes]] = {}
 
     def add_node(self, node_id: str, region: str) -> CommitmentNode:
         """Add node without staking (legacy/test compatibility)."""
@@ -858,7 +830,19 @@ class CommitmentNetwork:
         """
         Distribute encrypted shards to commitment nodes.
 
-        Returns: Merkle root of encrypted shard hashes (RFC 6962 tree).
+        Returns: hex Merkle root of shard hashes (for CommitmentRecord.shard_map_root).
+
+        Each shard hash is H_bytes(enc_shard || entity_id || shard_index), binding
+        the hash to both the ciphertext and its position — prevents cross-entity and
+        cross-position substitution attacks.  The hashes form the leaves of a RFC 6962
+        Merkle tree whose root is stored in CommitmentRecord.shard_map_root.
+
+        Individual shards can later be proven against this root via
+        shard_inclusion_proof(), giving receivers a self-contained O(log n) proof
+        that a fetched shard was committed by the sender without trusting any node.
+        """
+        tree = MerkleTree()
+        shard_hashes: list[bytes] = []
 
         The shard Merkle tree uses the same domain-separated hashing as the
         commitment log (0x00 leaf prefix, 0x01 internal prefix), enabling
@@ -868,8 +852,9 @@ class CommitmentNetwork:
 
         shard_tree = MerkleTree()
         for i, enc_shard in enumerate(encrypted_shards):
-            shard_data = enc_shard + entity_id.encode() + struct.pack('>I', i)
-            shard_tree.append(shard_data)
+            shard_hash = H_bytes(enc_shard + entity_id.encode() + struct.pack('>I', i))
+            shard_hashes.append(shard_hash)
+            tree.append(shard_hash)
 
             target_nodes = self._placement(entity_id, i, replicas)
             for node in target_nodes:
@@ -879,24 +864,8 @@ class CommitmentNetwork:
                     (entity_id, i)
                 )
 
-        merkle_root = H(shard_tree.root())
-
-        # Compliance: log shard distribution event
-        if self._audit_logger is not None:
-            from .compliance import AuditEvent, AuditEventType
-            self._audit_logger.log(AuditEvent(
-                event_type=AuditEventType.ENTITY_COMMITTED,
-                actor_id="system",
-                target_id=entity_id,
-                action="shards_distributed",
-                details={
-                    "shard_count": len(encrypted_shards),
-                    "replicas": replicas,
-                    "merkle_root": merkle_root,
-                },
-            ))
-
-        return merkle_root
+        self._shard_hashes[entity_id] = shard_hashes
+        return tree.root().hex()
 
     def fetch_encrypted_shards(
         self, entity_id: str, n: int, max_shards: int
@@ -926,42 +895,60 @@ class CommitmentNetwork:
 
         return fetched
 
-    def _vdf_audit_schedule(self, node: CommitmentNode, epoch: int) -> float:
+    def shard_inclusion_proof(
+        self, entity_id: str, shard_index: int
+    ) -> Optional[InclusionProof]:
         """
-        Compute a VDF-randomized audit delay for a node in a given epoch.
+        Generate an O(log n) inclusion proof for a single committed shard.
 
-        Returns a pseudo-random delay factor in [0, 1) derived from the
-        audit seed, epoch, and node_id — preventing timing prediction.
+        A receiver uses this to verify that a fetched encrypted shard was
+        committed by the sender at shard_index, without needing any other
+        shard data.  Verify the proof against CommitmentRecord.shard_map_root:
+
+            proof = network.shard_inclusion_proof(entity_id, shard_index)
+            root  = bytes.fromhex(record.shard_map_root)
+            assert proof.verify(shard_hash, root)
+
+        where shard_hash = H_bytes(enc_shard || entity_id || shard_index).
+
+        Returns None if entity_id was not committed via this coordinator or
+        shard_index is out of range.
         """
-        schedule_input = (
-            self._audit_seed
-            + struct.pack(">Q", epoch)
-            + node.node_id.encode()
+        shard_hashes = self._shard_hashes.get(entity_id)
+        if shard_hashes is None or not (0 <= shard_index < len(shard_hashes)):
+            return None
+        tree = MerkleTree()
+        for sh in shard_hashes:
+            tree.append(sh)
+        return InclusionProof(
+            leaf_index=shard_index,
+            tree_size=tree.size,
+            audit_path=tree.audit_path(shard_index),
+            root_hash=tree.root(),
         )
-        schedule_hash = H_bytes(schedule_input)
-        # Use first 8 bytes as a uniform [0, 1) float
-        raw = int.from_bytes(schedule_hash[:8], "big")
-        return raw / (2**64)
 
-    def _correlation_penalty(self, node: CommitmentNode) -> float:
+    def verify_shard_commitment(self, entity_id: str) -> bool:
         """
-        Compute correlation penalty multiplier for a node.
+        Verify that CommitmentRecord.shard_map_root matches the Merkle root
+        recomputed from the locally stored shard hashes.
 
-        Nodes with repeated offenses in the same epoch get escalated penalties:
-            penalty = min(CORRELATION_PENALTY_MAX, 1 + CORRELATION_PENALTY_SCALE × ratio)
+        This is a coordinator-level integrity check: if it fails, the commitment
+        record's shard_map_root was tampered with after shards were distributed —
+        a more severe violation than a single node audit failure.
 
-        where ratio = (recent_failures / total_active_nodes).
+        Returns False if entity_id is unknown, has no committed record, or if the
+        roots diverge.
         """
-        active = max(1, self.active_node_count)
-        recent_offenses = len([
-            o for o in node.offense_history
-            if o.get("type") in ("audit_failure", "corruption", "missing_shard")
-        ])
-        ratio = recent_offenses / active
-        return min(
-            CORRELATION_PENALTY_MAX,
-            1.0 + CORRELATION_PENALTY_SCALE * ratio,
-        )
+        shard_hashes = self._shard_hashes.get(entity_id)
+        if not shard_hashes:
+            return False
+        record = self.log.fetch(entity_id)
+        if record is None:
+            return False
+        tree = MerkleTree()
+        for sh in shard_hashes:
+            tree.append(sh)
+        return tree.root().hex() == record.shard_map_root
 
     def audit_node(self, node: CommitmentNode, burst: int = 1) -> AuditResult:
         """
@@ -988,20 +975,27 @@ class CommitmentNetwork:
         response_times: list[float] = []
         corrupt_shards: list[tuple[str, int]] = []
 
-        # VDF-randomized audit scheduling (prevents timing attacks)
-        self._audit_epoch += 1
-        _schedule_offset = self._vdf_audit_schedule(node, self._audit_epoch)
+        for entity_id in self.log._chain:
+            record = self.log.fetch(entity_id)
+            if record is None:
+                continue
 
-        # Use reverse index if available; fall back to full scan
-        node_shards = self._node_shard_index.get(node.node_id)
-        if node_shards is not None and len(node_shards) > 0:
-            shard_list = list(node_shards)
-        else:
-            # Fall back to full scan for backward compatibility
-            shard_list = []
-            for entity_id in self.log._chain:
-                record = self.log.fetch(entity_id)
-                if record is None:
+            # Merkle integrity check: verify the commitment record's shard_map_root
+            # matches the root recomputed from locally stored shard hashes.  A mismatch
+            # indicates the commitment record was tampered with — skip this entity and
+            # count every expected shard as failed.
+            if not self.verify_shard_commitment(entity_id):
+                n_expected = record.encoding_params.get("n", 8)
+                for shard_index in range(n_expected):
+                    if node in self._placement(entity_id, shard_index):
+                        challenged += 1
+                        failed += 1
+                continue
+
+            n = record.encoding_params.get("n", 8)
+            for shard_index in range(n):
+                target_nodes = self._placement(entity_id, shard_index)
+                if node not in target_nodes:
                     continue
                 n = record.encoding_params.get("n", 8)
                 for shard_index in range(n):
