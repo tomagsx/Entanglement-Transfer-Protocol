@@ -2,13 +2,13 @@
 Commitment layer for the Lattice Transfer Protocol.
 
 Provides:
-  - AuditResult       — typed result of a node audit challenge
-  - StakeEscrow       — pending slash escrow preventing withdrawal race conditions
-  - CommitmentNode    — distributed node storing encrypted shards
-  - CommitmentRecord  — minimal log entry (ML-DSA signed, Merkle root only)
-  - CommitmentLog     — append-only hash-chained ledger with inclusion proofs
-  - CommitmentNetwork — orchestrates nodes, log, audit, and placement
-  - PDP integration   — cryptographic storage proofs via enforcement module
+  - AuditResult       -- typed result of a node audit challenge
+  - StakeEscrow       -- pending slash escrow preventing withdrawal race conditions
+  - CommitmentNode    -- distributed node storing encrypted shards
+  - CommitmentRecord  -- minimal log entry (ML-DSA signed, Merkle root only)
+  - CommitmentLog     -- append-only hash-chained ledger with inclusion proofs
+  - CommitmentNetwork -- orchestrates nodes, log, audit, and placement
+  - PDP integration   -- cryptographic storage proofs via enforcement module
 """
 
 from __future__ import annotations
@@ -39,7 +39,7 @@ __all__ = [
 
 
 # ---------------------------------------------------------------------------
-# Staking constants (Mainnet security — §6.2)
+# Staking constants (Mainnet security -- §6.2)
 # ---------------------------------------------------------------------------
 
 MIN_STAKE_LTP = 1_000           # Minimum stake to register (sybil resistance)
@@ -47,7 +47,7 @@ STAKE_LOCKUP_SECONDS = 90 * 24 * 3600   # 90-day lockup period
 EVICTION_COOLDOWN_SECONDS = 30 * 24 * 3600  # 30-day cooldown after eviction
 CORRELATION_PENALTY_MAX = 10.0  # Max correlation penalty multiplier
 CORRELATION_PENALTY_SCALE = 5.0  # Scaling factor: min(10.0, 1 + 5 × ratio)
-REPUTATION_DECAY_RATE = 0.95    # Per-epoch decay — offenses never fully decay
+REPUTATION_DECAY_RATE = 0.95    # Per-epoch decay -- offenses never fully decay
 REPUTATION_DECAY_FLOOR = 0.01   # Minimum retained offense weight
 
 # Graduated withholding schedule (Storj-inspired §6.3)
@@ -111,7 +111,7 @@ class CommitmentNode:
 
     SECURITY (Option C + Mainnet hardening):
       - Stores ONLY encrypted shard data (ciphertext)
-      - Keyed by (entity_id, shard_index) — both derivable by authorized receivers
+      - Keyed by (entity_id, shard_index) -- both derivable by authorized receivers
       - Cannot read shard content (no access to CEK)
       - Stake-bonded with lockup period and escrow for pending slashes
       - Permanent reputation tracking with decay-resistant offense history
@@ -188,7 +188,7 @@ class CommitmentNode:
         self, amount: float, reason: str, now: Optional[float] = None
     ) -> StakeEscrow:
         """
-        Create an escrowed pending slash — locks stake to prevent withdrawal.
+        Create an escrowed pending slash -- locks stake to prevent withdrawal.
 
         This fixes the withdrawal race condition: the slashed amount is
         immediately escrowed and unavailable for withdrawal.
@@ -205,7 +205,7 @@ class CommitmentNode:
 
     def finalize_pending_slashes(self) -> float:
         """
-        Finalize all pending slashes — deduct escrowed amounts from stake.
+        Finalize all pending slashes -- deduct escrowed amounts from stake.
 
         Returns total amount slashed.
         """
@@ -410,10 +410,10 @@ class CommitmentRecord:
     entity_id: str
     sender_id: str
     shard_map_root: str       # H(H(enc_shard_0) || ... || H(enc_shard_n))
-    content_hash: str         # H(content) — secondary integrity check
+    content_hash: str         # H(content) -- secondary integrity check
     encoding_params: dict     # {"n", "k", "algorithm", "gf_poly", "eval"}
     shape: str                # canonicalized media type
-    shape_hash: str           # H(shape) — legacy lookup compatibility
+    shape_hash: str           # H(shape) -- legacy lookup compatibility
     timestamp: float
     ttl_epochs: Optional[int] = None  # §5.4.4: epochs until shard eviction (None = permanent)
     predecessor: Optional[str] = None
@@ -463,7 +463,7 @@ class CommitmentRecord:
         """Deterministic binary encoding of the full record (including signature).
 
         Used for Merkle log leaves and commitment_ref computation.  Includes
-        all fields — predecessor and signature — unlike signable_payload()
+        all fields -- predecessor and signature -- unlike signable_payload()
         which excludes them.
         """
         parts: list[bytes] = [self.signable_payload()]
@@ -833,7 +833,7 @@ class CommitmentNetwork:
         Returns: hex Merkle root of shard hashes (for CommitmentRecord.shard_map_root).
 
         Each shard hash is H_bytes(enc_shard || entity_id || shard_index), binding
-        the hash to both the ciphertext and its position — prevents cross-entity and
+        the hash to both the ciphertext and its position -- prevents cross-entity and
         cross-position substitution attacks.  The hashes form the leaves of a RFC 6962
         Merkle tree whose root is stored in CommitmentRecord.shard_map_root.
 
@@ -844,13 +844,6 @@ class CommitmentNetwork:
         tree = MerkleTree()
         shard_hashes: list[bytes] = []
 
-        The shard Merkle tree uses the same domain-separated hashing as the
-        commitment log (0x00 leaf prefix, 0x01 internal prefix), enabling
-        O(log n) per-shard inclusion proofs against the commitment record.
-        """
-        from ..merkle_log.tree import MerkleTree
-
-        shard_tree = MerkleTree()
         for i, enc_shard in enumerate(encrypted_shards):
             shard_hash = H_bytes(enc_shard + entity_id.encode() + struct.pack('>I', i))
             shard_hashes.append(shard_hash)
@@ -878,7 +871,7 @@ class CommitmentNetwork:
         available shards, or max_shards=k to fetch the minimum needed for
         erasure decoding.
 
-        NO shard_ids needed — locations computed from entity_id + index.
+        NO shard_ids needed -- locations computed from entity_id + index.
         Returns: {shard_index: encrypted_shard_bytes}
         """
         fetched: dict[int, bytes] = {}
@@ -933,7 +926,7 @@ class CommitmentNetwork:
         recomputed from the locally stored shard hashes.
 
         This is a coordinator-level integrity check: if it fails, the commitment
-        record's shard_map_root was tampered with after shards were distributed —
+        record's shard_map_root was tampered with after shards were distributed --
         a more severe violation than a single node audit failure.
 
         Returns False if entity_id is unknown, has no committed record, or if the
@@ -982,7 +975,7 @@ class CommitmentNetwork:
 
             # Merkle integrity check: verify the commitment record's shard_map_root
             # matches the root recomputed from locally stored shard hashes.  A mismatch
-            # indicates the commitment record was tampered with — skip this entity and
+            # indicates the commitment record was tampered with -- skip this entity and
             # count every expected shard as failed.
             if not self.verify_shard_commitment(entity_id):
                 n_expected = record.encoding_params.get("n", 8)
@@ -1250,7 +1243,7 @@ class CommitmentNetwork:
           - Finalizes all pending slashes before eviction
           - Records eviction in global registry (prevents sybil re-registration)
           - Eviction history persists across re-registrations
-          - Repair operates on CIPHERTEXT — no plaintext exposure
+          - Repair operates on CIPHERTEXT -- no plaintext exposure
 
         Returns: {"evicted_node", "shards_affected", "repaired", "lost",
                   "stake_slashed", "eviction_count"}
